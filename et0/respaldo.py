@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""ET0 de respaldo: guarda cada día la ET0 de El Tártaro (DMC, Putaendo) y de Tilama (CEAZA, Los Vilos) y su promedio,
+"""ET0 de respaldo: guarda cada día la ET0 de El Tártaro (DMC, Putaendo), Tilama (CEAZA, Los Vilos) y Chillepín (CEAZA, Salamanca) y su promedio,
 para estimar la de Chincolco mientras esa estación esté fuera de línea. Fuente: agrometeorologia.cl, json/<tmp>/items-ET.json.
-Salida: et0/respaldo.csv (fecha,tartaro,tilama,promedio). Solo agrega o corrige días ya cerrados; nunca borra ni pisa con vacío."""
+Salida: et0/respaldo.csv (fecha,tartaro,tilama,chillepin,promedio); el promedio usa las estaciones con dato ese día (mínimo 2). Solo agrega o corrige días ya cerrados; nunca borra ni pisa con vacío."""
 import csv, datetime, json, pathlib, re, sys, urllib.request
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 UA = {"User-Agent": "Mozilla/5.0 (compatible; campo-et0-respaldo/1.0)"}
-ESTACIONES = [("tartaro", "El Tártaro", "DMC"), ("tilama", "Tilama", "CEAZA")]
-COLS = ["fecha", "tartaro", "tilama", "promedio"]
+ESTACIONES = [("tartaro", "El Tártaro", "DMC"), ("tilama", "Tilama", "CEAZA"), ("chillepin", "Chillepín", "CEAZA")]
+COLS = ["fecha", "tartaro", "tilama", "chillepin", "promedio"]
 
 def get(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
@@ -46,8 +46,9 @@ def main():
         for col, _, _ in ESTACIONES:
             if col in v:
                 fila[col] = "%g" % round(v[col], 2)
-        if fila["tartaro"] != "" and fila["tilama"] != "":
-            fila["promedio"] = "%g" % round((float(fila["tartaro"]) + float(fila["tilama"])) / 2, 3)
+        vals = [float(fila[c]) for c, _, _ in ESTACIONES if fila[c] != ""]
+        if len(vals) >= 2:
+            fila["promedio"] = "%g" % round(sum(vals) / len(vals), 3)
         if dia not in filas:
             nuevos += 1
         elif fila != filas[dia]:

@@ -4716,7 +4716,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function swNotaResp(b, s){
     var n = s && s.actual ? s.actual.respaldo_n : 0; if (!n) return;
     var rp = SW.d && SW.d.respaldo, fx = rp && rp.factor ? " ×" + String(rp.factor).replace(".", ",") : "";
-    b.appendChild(el("p", "note", "ET0 de " + n + (n === 1 ? " día" : " días") + " estimada con las estaciones de respaldo El Tártaro y Tilama (promedio" + fx + " frente a Chincolco), porque la estación de Chincolco está fuera de línea."));
+    b.appendChild(el("p", "note", "ET0 de " + n + (n === 1 ? " día" : " días") + " estimada con las estaciones de respaldo El Tártaro, Tilama y Chillepín (promedio" + fx + " frente a Chincolco), porque la estación de Chincolco está fuera de línea."));
   }
   function swCuerpoActual(b){
     swCarga(); var ws = weekStart(fecha()), s = swSem(ws);

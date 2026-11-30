@@ -13,7 +13,7 @@ MEDIDA = RAIZ.parent / "et0" / "chincolco.json"
 CLIMA = RAIZ.parent / "clima" / "chincolco-diario.csv"
 OPENM = RAIZ / "openmeteo.csv"
 SALIDA = RAIZ / "semanas.json"
-RESPALDO = RAIZ.parent / "et0" / "respaldo.csv"   # promedio de El Tártaro y Tilama (estaciones de respaldo)
+RESPALDO = RAIZ.parent / "et0" / "respaldo.csv"   # promedio de El Tártaro, Tilama y Chillepín (estaciones de respaldo)
 RESP = {}   # día -> ET0 estimada con el respaldo (solo días sin ET0 de Chincolco)
 INFO = {}
 MODELOS = ["icon_seamless", "gfs_seamless"]
@@ -45,7 +45,7 @@ def cargar():
         for k, v in prom.items():
             if k not in med:
                 RESP[k] = round(v * factor, 2); med[k] = RESP[k]
-        INFO.update({"estaciones": ["El Tártaro", "Tilama"], "factor": round(factor, 3), "calibrado": calibrado, "dias_calibracion": len(par), "dias": sorted(RESP)})
+        INFO.update({"estaciones": ["El Tártaro", "Tilama", "Chillepín"], "factor": round(factor, 3), "calibrado": calibrado, "dias_calibracion": len(par), "dias": sorted(RESP)})
     clima = {}
     if CLIMA.exists():
         for r in csv.DictReader(open(CLIMA, encoding="utf-8")):

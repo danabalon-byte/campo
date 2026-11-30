@@ -14,6 +14,7 @@ CLIMA = RAIZ.parent / "clima" / "chincolco-diario.csv"
 OPENM = RAIZ / "openmeteo.csv"
 SALIDA = RAIZ / "semanas.json"
 RESPALDO = RAIZ.parent / "et0" / "respaldo.csv"   # promedio de El Tártaro, Tilama y Chillepín (estaciones de respaldo)
+FACTOR_MES = {1: 1.086, 2: 1.075, 3: 1.054, 4: 1.016, 5: 0.923, 6: 0.821, 7: 0.831, 8: 0.936, 9: 0.986, 10: 1.065, 11: 1.064, 12: 1.076}
 RESP = {}   # día -> ET0 estimada con el respaldo (solo días sin ET0 de Chincolco)
 INFO = {}
 MODELOS = ["icon_seamless", "gfs_seamless"]
@@ -38,14 +39,13 @@ def cargar():
     med = {k: float(v) for k, v in json.load(open(MEDIDA, encoding="utf-8")).get("dias", {}).items() if v is not None}
     if RESPALDO.exists():
         prom = {r["fecha"]: float(r["promedio"]) for r in csv.DictReader(open(RESPALDO, encoding="utf-8")) if f(r.get("promedio")) is not None}
+        # Factor estacional promedio-de-3 -> Chincolco, de 967 dias comunes (2024-2026); ver campo/respaldo-et0-validacion-historica.md
         par = [k for k in prom if k in med]
-        factor, calibrado = 1.0, False
-        if len(par) >= 2 and sum(prom[k] for k in par) > 0:
-            factor, calibrado = min(1.15, max(0.85, sum(med[k] for k in par) / sum(prom[k] for k in par))), True
         for k, v in prom.items():
             if k not in med:
-                RESP[k] = round(v * factor, 2); med[k] = RESP[k]
-        INFO.update({"estaciones": ["El Tártaro", "Tilama", "Chillepín"], "factor": round(factor, 3), "calibrado": calibrado, "dias_calibracion": len(par), "dias": sorted(RESP)})
+                RESP[k] = round(v * FACTOR_MES[int(k[5:7])], 2); med[k] = RESP[k]
+        ult = max(RESP) if RESP else None
+        INFO.update({"estaciones": ["El Tártaro", "Tilama", "Chillepín"], "factor": FACTOR_MES[int(ult[5:7])] if ult else None, "calibrado": True, "dias_calibracion": 967, "dias": sorted(RESP)})
     clima = {}
     if CLIMA.exists():
         for r in csv.DictReader(open(CLIMA, encoding="utf-8")):

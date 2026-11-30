@@ -41,6 +41,10 @@ def main():
         ta = estacion(json.loads(get(base + "items-ta.json")))
     except Exception as e:
         print("Aviso: sin TA-AVG (", e, ")"); ta = {}
+    try:
+        et = estacion(json.loads(get(base + "items-ET.json")))   # un día cerrado trae su ET0; sin ella llegó incompleto
+    except Exception as e:
+        print("Aviso: sin items-ET (", e, "); no se filtra por ET0"); et = None
     if "--mostrar" in sys.argv:
         print("RESUMEN", json.dumps(dict(sorted(res.items())[-14:]), ensure_ascii=False))
         print("TA", json.dumps(dict(sorted(ta.items())[-14:]), ensure_ascii=False))
@@ -55,6 +59,9 @@ def main():
     for dia in sorted(set(res) | set(ta)):
         if not re.fullmatch(r"\d{4}-\d\d-\d\d", dia) or dia >= corte:
             continue                      # no escribe hoy ni ayer (pueden llegar incompletos)
+        if et is not None and not et.get(dia, {}).get("ET-SUM"):
+            print("Salta", dia, "(sin ET0 en la fuente: día incompleto o estación fuera de línea)")
+            continue
         fuentes = {"res": res.get(dia, {}), "ta": ta.get(dia, {})}
         nueva = {"fecha": dia}
         for col, (src, clave) in MAPA.items():

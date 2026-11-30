@@ -13,6 +13,9 @@ MEDIDA = RAIZ.parent / "et0" / "chincolco.json"
 CLIMA = RAIZ.parent / "clima" / "chincolco-diario.csv"
 OPENM = RAIZ / "openmeteo.csv"
 SALIDA = RAIZ / "semanas.json"
+RESPALDO = RAIZ.parent / "et0" / "respaldo.csv"   # promedio de El Tártaro y Tilama (estaciones de respaldo)
+RESP = {}   # día -> ET0 estimada con el respaldo (solo días sin ET0 de Chincolco)
+INFO = {}
 MODELOS = ["icon_seamless", "gfs_seamless"]
 SEMANAS = 8
 
@@ -33,6 +36,16 @@ def lunes(s):
 
 def cargar():
     med = {k: float(v) for k, v in json.load(open(MEDIDA, encoding="utf-8")).get("dias", {}).items() if v is not None}
+    if RESPALDO.exists():
+        prom = {r["fecha"]: float(r["promedio"]) for r in csv.DictReader(open(RESPALDO, encoding="utf-8")) if f(r.get("promedio")) is not None}
+        par = [k for k in prom if k in med]
+        factor, calibrado = 1.0, False
+        if len(par) >= 2 and sum(prom[k] for k in par) > 0:
+            factor, calibrado = min(1.15, max(0.85, sum(med[k] for k in par) / sum(prom[k] for k in par))), True
+        for k, v in prom.items():
+            if k not in med:
+                RESP[k] = round(v * factor, 2); med[k] = RESP[k]
+        INFO.update({"estaciones": ["El Tártaro", "Tilama"], "factor": round(factor, 3), "calibrado": calibrado, "dias_calibracion": len(par), "dias": sorted(RESP)})
     clima = {}
     if CLIMA.exists():
         for r in csv.DictReader(open(CLIMA, encoding="utf-8")):
@@ -75,7 +88,7 @@ def semana(lun, hoy, med, clima, pron, previa):
     for dia in dias:
         e = ultima_emision(pron, dia)
         p = proy_dia(pron, e, dia, ses_act) if e else None
-        reg = {"et0": med.get(dia), "tmin": clima.get(dia, {}).get("tmin"), "tmax": clima.get(dia, {}).get("tmax"),
+        reg = {"resp": dia in RESP, "et0": med.get(dia), "tmin": clima.get(dia, {}).get("tmin"), "tmax": clima.get(dia, {}).get("tmax"),
                "pron": None if p is None else round(p, 2), "emision": e}
         if e:
             tm = [pron[(e, dia, m)]["tmax"] for m in MODELOS if (e, dia, m) in pron and pron[(e, dia, m)]["tmax"] is not None]
@@ -90,7 +103,7 @@ def semana(lun, hoy, med, clima, pron, previa):
     total = sum(med[x] for x in med_n) + sum(out["dias"][x]["pron"] for x in pro_n)
     out["actual"] = {"medidos_n": len(med_n), "medidos_mm": round(sum(med[x] for x in med_n), 2),
                      "proyectados_n": len(pro_n), "proyectados_mm": round(sum(out["dias"][x]["pron"] for x in pro_n), 2),
-                     "sin_dato": sin, "total_mm": round(total, 2) if not sin else None, "sesgo_corregido": ok_act,
+                     "respaldo_n": sum(1 for x in med_n if x in RESP), "sin_dato": sin, "total_mm": round(total, 2) if not sin else None, "sesgo_corregido": ok_act,
                      "completa": not sin and not pro_n}
     # inicial: se congela la primera vez; si ya estaba guardada, se conserva tal cual
     if previa and previa.get("inicial"):
@@ -134,7 +147,7 @@ def main():
         sem[lun] = semana(lun, hoy, med, clima, pron, previo.get(lun))
     ses, ok = sesgos(med, pron)
     res = {"actualizado": hoy, "nota": "ET0 en mm. Proyección = promedio de ICON y GFS menos su sesgo reciente (pronóstico − medido). La inicial es la del lunes y no se vuelve a calcular.",
-           "modelos": MODELOS, "sesgo_mm": {m: round(v, 2) for m, v in ses.items()}, "sesgo_corregido": ok, "semanas": dict(sorted(sem.items()))}
+           "modelos": MODELOS, "sesgo_mm": {m: round(v, 2) for m, v in ses.items()}, "sesgo_corregido": ok, "respaldo": INFO or None, "semanas": dict(sorted(sem.items()))}
     json.dump(res, open(SALIDA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     s = sem[lunes(hoy)]
     print("Semana", s["lunes"], "inicial", (s["inicial"] or {}).get("total_mm"), "actual", s["actual"]["total_mm"], "medidos", s["actual"]["medidos_n"], "proyectados", s["actual"]["proyectados_n"], "sin dato", s["actual"]["sin_dato"])

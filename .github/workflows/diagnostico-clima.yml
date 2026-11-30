@@ -19,10 +19,12 @@ jobs:
         run: python3 clima/diag-et.py | tee clima/diagnostico-et.txt
       - name: Estaciones cercanas
         run: python3 clima/diag-cerca.py | tee clima/diagnostico-cerca.txt
+      - name: Estaciones de respaldo
+        run: python3 clima/diag-resp.py | tee clima/diagnostico-resp.txt
       - name: Guardar resultado en la rama
         run: |
           git config user.name "et0-bot"
           git config user.email "et0-bot@users.noreply.github.com"
-          git add clima/diagnostico-cerca.txt clima/diagnostico-et.txt clima/diagnostico.txt clima/prueba-diario.csv clima/diff-historico.txt
+          git add clima/diagnostico-resp.txt clima/diagnostico-cerca.txt clima/diagnostico-et.txt clima/diagnostico.txt clima/prueba-diario.csv clima/diff-historico.txt
           git commit -m "Prueba clima diario: resultado" || exit 0
           git push

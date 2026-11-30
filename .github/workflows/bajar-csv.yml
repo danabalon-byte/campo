@@ -1,0 +1,23 @@
+name: Bajar CSV historico de 4 estaciones (diagnostico, una vez)
+on:
+  push:
+    branches: [diagnostico-clima]
+    paths: ['.github/workflows/bajar-csv.yml']
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar CSV de INIA (consulta ya hecha en el navegador)
+        run: |
+          mkdir -p clima
+          curl -sS -L --fail -A "Mozilla/5.0" -o clima/historico-4est.csv "https://agrometeorologia.cl/tmp/agrometeorologia-20261130131609.csv"
+          wc -l clima/historico-4est.csv; head -5 clima/historico-4est.csv
+      - name: Guardar
+        run: |
+          git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
+          git add clima/historico-4est.csv
+          git commit -m "Historico 4 estaciones (INIA, diario 2023-2026)" || true
+          git push

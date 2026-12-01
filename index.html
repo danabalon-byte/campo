@@ -789,6 +789,14 @@ html.pc .nav .pcyo small{display:block; color:var(--muted)}
 html.pc #app{display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:16px; align-items:start}
 html.pc #app > .ph{display:none}
 html.pc #app > .mchips, html.pc #app > .alerta-campo, html.pc #app > .cc{grid-column:1/-1}
+/* Riego (escritorio): grilla fluida sin vacíos. Las tarjetas se reparten en 2, 3 o 4 columnas según el ancho; «Riegos programados» ocupa todo el ancho (hasta 1359 px) o 2 columnas (desde 1360 px). La altura de cada tarjeta se traduce en filas de 4 px (ver riegoMasonry) para que no queden huecos. */
+html.pc #app[data-v="riego"]{grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); grid-auto-flow:row dense; grid-auto-rows:4px; row-gap:0; column-gap:16px}
+html.pc #app[data-v="riego"] > *{min-width:0; margin-bottom:16px; align-self:start}
+html.pc #app[data-v="riego"] > .rg-act{grid-column:1/-1; order:-1}
+html.pc #app[data-v="riego"] > #rgProg{grid-column:1/-1}
+@media (min-width:1360px){
+  html.pc #app[data-v="riego"] > #rgProg{grid-column:span 2}
+}
 html.pc .sheet{align-items:center}
 html.pc .sheet .box{border-radius:20px; max-height:88vh}
 html.pc button:not(:disabled), html.pc summary, html.pc select{cursor:pointer}
@@ -11368,6 +11376,27 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     $("pcTitulo").textContent = pcTitulo(S.screen);
     var off = navigator.onLine === false, sy = $("pcSync"); sy.classList.toggle("off", off); sy.lastChild.textContent = off ? "Sin conexión: se guardará al volver" : "Sincronizado";
   }
+  /* Riego en escritorio: cada tarjeta ocupa tantas filas de 4 px como su altura, así las columnas se llenan sin vacíos (masonry sobre la grilla). */
+  var masRO = null, masT = null;
+  function riegoMasonry(){
+    var a = $("app"); if (!a) return;
+    var on = !!(PC && a.dataset.v === "riego");
+    [].slice.call(a.children).forEach(function(c){
+      if (!on){ if (c.style.gridRowEnd) c.style.gridRowEnd = ""; return; }
+      if (c.classList.contains("ph")) return;
+      var h = c.offsetHeight; if (!h) return;
+      var n = "span " + Math.ceil((h + 16) / 4);
+      if (c.style.gridRowEnd !== n) c.style.gridRowEnd = n;
+    });
+  }
+  function riegoMasonryProg(){ clearTimeout(masT); masT = setTimeout(function(){ requestAnimationFrame(riegoMasonry); }, 30); }
+  (function(){
+    var a = $("app"); if (!a || !window.ResizeObserver || !window.MutationObserver) return;
+    masRO = new ResizeObserver(riegoMasonryProg);
+    var obs = function(){ masRO.disconnect(); [].slice.call(a.children).forEach(function(c){ masRO.observe(c); }); riegoMasonryProg(); };
+    new MutationObserver(obs).observe(a, { childList: true });
+    window.addEventListener("resize", riegoMasonryProg); obs();
+  })();
   function pcIr(k){ S.screen = k; if (k === "agenda"){ S.agVista = "dia"; S.agFecha = fecha(); } render(); }
   function buildNavPC(){
     var nav = $("nav"), hy = fecha(), sl0 = nav.scrollTop; nav.replaceChildren(); nav.classList.remove("sc");

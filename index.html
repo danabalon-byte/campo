@@ -10930,8 +10930,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     n.appendChild(a); n.appendChild(m); n.appendChild(b); return n;
   }
   /* Fertirriego de limones: todos los riegos programados de limones entre FR.desde y FR.hasta llevan la receta del día (tambor de 200 L). Se registra enlazado al riego y descuenta la bodega. */
-  /* PAUSA (17-nov): la bomba de fertilizante está en el técnico. Los limones se riegan igual, pero no se fertiliza: el botón «Regué y fertilicé» queda bloqueado y el riego se anota solo con agua. Las tareas no se tocan. Para reactivar: pausa false y reiniciar el contador (desde) cuando Diego avise. */
-  var FR = { pausa: true, desde: "2026-11-15", hasta: "2026-12-31", plantas: 325, tamborL: 200, lh: 200, equipo: "Fertirriego · tambor 200 L (fertilización)",
+  /* PAUSA (17-nov al 4-dic): la bomba de fertilizante estuvo en el técnico; los limones se regaron solo con agua. REACTIVADO el 4-dic-2026 (Diego avisó que la bomba volvió): pausa false y contador reiniciado en desde. Para pausar de nuevo: pausa true. */
+  var FR = { pausa: false, desde: "2026-12-04", hasta: "2026-12-31", plantas: 325, tamborL: 200, lh: 200, equipo: "Fertirriego · tambor 200 L (fertilización)",
     prods: [{ re: /urea/i, dosis: 2, base: "g", nombre: "Urea" }, { re: /nitrato.*potasio|potasio.*nitrato|kno3/i, dosis: 2, base: "g", nombre: "Nitrato de potasio" }, { re: /fosf/i, dosis: 2, base: "cc", nombre: "Ácido fosfórico" }] };
   var frInfo = null, frModo = "si";
   /* Árboles que reciben el fertirriego: los de la ficha del cuartel de limones (editable); el 325 solo sirve si la ficha está vacía. */

@@ -2305,6 +2305,12 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var d = new Date(f + "T12:00:00Z"); var dow = (d.getUTCDay() + 6) % 7;
     d.setUTCDate(d.getUTCDate() - dow); return d.toISOString().slice(0, 10);
   }
+  /* Ciclo de riego: de martes a lunes (el lunes se ajustan los detalles del ciclo nuevo). CICLO_DIA: 0 = lunes, 1 = martes. */
+  var CICLO_DIA = 1;
+  function cicloIni(f){
+    var d = new Date(f + "T12:00:00Z"); var dow = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - ((dow - CICLO_DIA + 7) % 7)); return d.toISOString().slice(0, 10);
+  }
   function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function estado(dias, now){
@@ -4062,7 +4068,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (S.owner){ var ld = limDefPend(); if (ld.faltan.length || ld.otros.length || ld.arb) out.push({ sev: 3, titulo: "Programa definitivo de limones", lineas: [["rg", "Por aplicar", "Desde el lun 16 nov · lunes a sábado hasta el 31 dic · 1,5 h con fertilización (" + frPlantas() + " árboles)" + (ld.otros.length ? " · se borran " + ld.otros.length + " riegos de limones que no calzan" : "")]], acciones: [{ txt: "Aplicar programa", pri: true, doble: true, aria: "Aplicar el programa definitivo de riego de limones", fn: limAplicaDef }], ir: function(){ S.screen = "agenda"; render(); } }); }
     if (S.owner){ var pp = propCalc(); if (pp && pp.pend) out.push({ sev: 3, titulo: "Propuesta de riego de la semana", lineas: [["rg", "Por aprobar", pp.items.filter(function(it){ return it.dias.length && it.cambia; }).map(function(it){ return it.titulo.split(" (")[0] + " " + rgHtxt(it.h) + (it.key === "nog" ? " por sector" : " por riego"); }).join(" · ") + " · programa del asesor ajustado con la evapotranspiración"]], acciones: [{ txt: "Revisar propuesta", pri: true, aria: "Revisar la propuesta de riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
     if (S.manager){ var au = rgAuditoria(); if (au.length) out.push({ sev: 3, titulo: "Riegos que se cruzan", lineas: au.slice(0, 3).map(function(a){ return ["rg", "Revisar", a.txt]; }), acciones: [{ txt: "Ordenar: limones primero", pri: true, aria: "Reordenar los riegos programados, limones primero", fn: rgOrdenar }], ir: function(){ S.screen = "agenda"; render(); } }); }
-    if (S.manager){ var cz = swCruce(); if (cz && cz.alerta) out.push({ sev: cz.col === "rd" ? 2 : 3, titulo: cz.est === "def" ? "Riego de nogales con déficit esta semana" : "Riego de nogales con exceso esta semana", lineas: [["rg", cz.est === "def" ? "Déficit" : "Exceso", nf(Math.abs(cz.dif), 1) + " h por sector (" + nf(Math.abs(cz.pct), 0) + " %) frente a lo que pide la proyección de " + nf(cz.s.actual.total_mm, 1) + " mm. " + swTextoAjuste(cz)]], acciones: [{ txt: "Ver el riego", pri: true, aria: "Ver el riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
+    if (S.manager){ var cz = swCruce(); if (cz && cz.alerta) out.push({ sev: cz.col === "rd" ? 2 : 3, titulo: cz.est === "def" ? "Riego de nogales con déficit en este ciclo" : "Riego de nogales con exceso en este ciclo", lineas: [["rg", cz.est === "def" ? "Déficit" : "Exceso", nf(Math.abs(cz.dif), 1) + " h por sector (" + nf(Math.abs(cz.pct), 0) + " %) frente a lo que pide la proyección de " + nf(cz.mm, 1) + " mm. " + swTextoAjuste(cz)]], acciones: [{ txt: "Ver el riego", pri: true, aria: "Ver el riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
     riegosAtrasados().forEach(function(t){
       var d = diasDesde(t.fecha), h = t.horas ? nf(t.horas, 1) + " h programadas" : "";
       var acc = [{ txt: "Ya lo regué", pri: true, aria: "Registrar el riego atrasado de " + (t.sector || "sector"), fn: function(){ riegoDeTarea(t); } }];
@@ -4622,11 +4628,12 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function avHorasT(t){ var h = Number(t.horas); if (h > 0) return h; var i = rvIni(t), e = rvFin(t); return i != null && e != null && e > i ? (e - i) / 60 : 0; }
   function avObjNogal(ini){
     var cs = sectoresOrden().filter(function(c){ return c.especie === "Nogal"; }), fc = rgFactor(), s = 0, n = 0;
-    for (var d = ini; d <= addDays(ini, 6); d = addDays(d, 1)){ var v = rgET && rgET.dias ? rgET.dias[d] : null; if (v != null){ s += Number(v) || 0; n++; } }
+    var E = rgEtDias();
+    for (var d = ini; d <= addDays(ini, 6); d = addDays(d, 1)){ var v = E ? E.dias[d] : null; if (v != null){ s += Number(v) || 0; n++; } }
     return { cs: cs, need: n >= 4 ? (s * 7 / n) * fc.f / (RG_TASA * RG_EF) : null, n: n };
   }
-  function avRiego(){
-    var hy = fecha(), ws = weekStart(hy), we = addDays(ws, 6), ahora = rvAhora(), out = [];
+  function avRiego(ini0){
+    var hy = fecha(), ws = ini0 || weekStart(hy), we = addDays(ws, 6), ahora = rvAhora(), out = [];
     var an = avObjNogal(ws), v = rgVentana(), objN = v ? v.et0 * rgFactor().f / (RG_TASA * RG_EF) : (an.need != null ? an.need : RG_PLAN.nog.h * RG_PLAN.nog.dias.length);
     function capa(ts){
       var cu = 0, pr = 0, pend = 0;
@@ -4668,25 +4675,33 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   var SW = { d: null, t: 0, p: false }, SW_DIAS = ["L", "M", "X", "J", "V", "S", "D"], SW_UMBRAL = 10, SW_UMBRAL_ROJO = 20;
   function swCarga(){
     if (SW.p || (SW.t && Date.now() - SW.t < 3600000)) return; SW.p = true;
-    var fin = function(d, ok){ SW.p = false; SW.t = ok ? Date.now() : Date.now() - 3300000; if (ok) SW.d = d; if (S.screen === "panel" || S.screen === "home") render(); };
+    var fin = function(d, ok){ SW.p = false; SW.t = ok ? Date.now() : Date.now() - 3300000; if (ok) SW.d = d; if (S.screen === "panel" || S.screen === "home" || S.screen === "riego") render(); };
     try { fetch("pronostico/semanas.json", { cache: "no-store" }).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){ fin(d && d.semanas ? d : null, !!(d && d.semanas)); }, function(){ fin(null, false); }); } catch (e){ fin(null, false); }
   }
   function swSem(ini){ return SW.d && SW.d.semanas ? SW.d.semanas[ini] || null : null; }
-  function swOff(){ return Math.round((Date.parse(fecha() + "T12:00:00Z") - Date.parse(weekStart(fecha()) + "T12:00:00Z")) / 86400000); }
+  function swOff(){ return Math.round((Date.parse(fecha() + "T12:00:00Z") - Date.parse(cicloIni(fecha()) + "T12:00:00Z")) / 86400000); }
   function swMm(v){ return v == null ? "s/i" : nf(v, 1) + " mm"; }
   function swFechaCorta(f){ return fmtD2(f); }
   /* Cruce: horas que pide la proyección de la semana (nogales) frente a lo regado, lo que corre y lo programado. */
+  /* ET0 del ciclo (7 días desde ini): medida o de respaldo, y donde no hay, la proyección; si faltan días, se completa con el promedio de los demás (mínimo 4). */
+  function swCicloMm(ini){
+    var ds = {}, w, k, s = 0, n = 0, est = 0;
+    if (SW.d && SW.d.semanas){ for (w in SW.d.semanas){ var dd = SW.d.semanas[w].dias || {}; for (k in dd) ds[k] = dd[k]; } }
+    for (var i = 0; i < 7; i++){ var r = ds[addDays(ini, i)], v = r ? (r.et0 != null ? r.et0 : r.pron) : null; if (v != null){ s += Number(v) || 0; n++; } }
+    if (n < 4) return null;
+    return { mm: s * 7 / n, n: n, est: 7 - n };
+  }
   function swCruce(){
     swCarga();
-    var hy = fecha(), ws = weekStart(hy), we = addDays(ws, 6), s = swSem(ws); if (!s || !s.actual || s.actual.total_mm == null) return null;
-    var G = avRiego().filter(function(g){ return g.nog; }); if (!G.length) return null;
-    var fc = rgFactor(), mmh = RG_TASA * RG_EF, need = s.actual.total_mm * fc.f / mmh, n = G.length;
+    var hy = fecha(), ws = cicloIni(hy), we = addDays(ws, 6), s = swSem(weekStart(hy)), cm = swCicloMm(ws); if (!s || !cm) return null;
+    var G = avRiego(ws).filter(function(g){ return g.nog; }); if (!G.length) return null;
+    var fc = rgFactor(), mmh = RG_TASA * RG_EF, need = cm.mm * fc.f / mmh, n = G.length;
     var hecho = G.reduce(function(a, g){ return a + g.hecho + g.cur; }, 0) / n, prog = G.reduce(function(a, g){ return a + g.prog; }, 0) / n, proy = hecho + prog;
     var dif = proy - need, pct = need > 0 ? dif / need * 100 : 0, ap = Math.abs(pct);
     var est = ap <= SW_UMBRAL ? "ok" : pct < 0 ? "def" : "exc", col = ap <= SW_UMBRAL ? "gr" : ap <= SW_UMBRAL_ROJO ? "am" : "rd";
     var c0 = sectoresOrden().filter(function(c){ return c.especie === "Nogal"; })[0], quedan = 0;
     if (c0) S.tareas.forEach(function(t){ if (t.tipo === "riego" && t.sectorId === c0.id && t.fecha >= hy && t.fecha <= we && t.estado !== "hecha" && t.estado !== "anulada") quedan++; });
-    return { s: s, need: need, hecho: hecho, prog: prog, proy: proy, dif: dif, pct: pct, est: est, col: col, quedan: quedan, mmh: mmh, fc: fc, alerta: swOff() >= 2 && est !== "ok" };
+    return { s: s, mm: cm.mm, ini: ws, fin: we, need: need, hecho: hecho, prog: prog, proy: proy, dif: dif, pct: pct, est: est, col: col, quedan: quedan, mmh: mmh, fc: fc, alerta: swOff() >= 2 && est !== "ok" };
   }
   function swTextoAjuste(z){
     var a = Math.abs(z.dif), mm = a * z.mmh;
@@ -4745,13 +4760,13 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     /* Cruce con el riego */
     var z = swCruce();
     if (z){
-      var cr = el("div", "sw-cr " + z.col); cr.appendChild(el("h3", null, "Riego de nogales frente a lo que pide la proyección"));
+      var cr = el("div", "sw-cr " + z.col); cr.appendChild(el("h3", null, "Riego de nogales frente a lo que pide la proyección")); cr.appendChild(el("p", "note", "Ciclo de riego: del " + swFechaCorta(z.ini) + " (martes) al " + swFechaCorta(z.fin) + " (lunes) · " + nf(z.mm, 1) + " mm de ET0."));
       var hd = el("div", "pn-bh"); hd.appendChild(el("b", null, z.est === "ok" ? "En línea" : z.est === "def" ? "Déficit de riego" : "Exceso de riego")); hd.appendChild(el("span", "pn-c " + z.col, (z.dif > 0 ? "+" : "") + nf(z.dif, 1) + " h · " + (z.pct > 0 ? "+" : "") + nf(z.pct, 0) + " %")); cr.appendChild(hd);
       var r1 = el("div", "pn-br"); r1.appendChild(el("span", null, "Pide")); r1.appendChild(pnBarra(100, "mu")); r1.appendChild(el("b", null, nf(z.need, 1) + " h")); cr.appendChild(r1);
       var r2 = el("div", "pn-br"); r2.appendChild(el("span", null, "Regado + programado")); r2.appendChild(pnBarra(z.need > 0 ? z.proy / z.need * 100 : 100, z.col)); r2.appendChild(el("b", null, nf(z.proy, 1) + " h")); cr.appendChild(r2);
       cr.appendChild(el("p", "note", "Por sector, en promedio: " + nf(z.hecho, 1) + " h ya regadas o corriendo + " + nf(z.prog, 1) + " h programadas. Factor " + nf(z.fc.f, 2) + "."));
       cr.appendChild(el("p", z.est === "ok" ? "note" : "sw-ac", swTextoAjuste(z)));
-      if (swOff() < 2 && z.est !== "ok") cr.appendChild(el("p", "note", "Es temprano en la semana: el aviso en «Alertas» se activa desde el miércoles."));
+      if (swOff() < 2 && z.est !== "ok") cr.appendChild(el("p", "note", "Es temprano en el ciclo: el aviso en «Alertas» se activa desde el jueves."));
       cr.appendChild(el("p", "note", "Los limones siguen el programa del asesor (aún sin factor propio), por eso no entran en este cruce."));
       b.appendChild(cr);
     }
@@ -7809,15 +7824,24 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var fin = function(d, ok){ rgETp = false; rgETt = ok ? Date.now() : Date.now() - 3300000; if (ok) rgET = d; else if (!rgET && window.__et0) rgET = window.__et0; if (S.screen === "riego" || S.screen === "panel" || S.screen === "home") render(); };
     try { fetch("et0/chincolco.json", { cache: "no-store" }).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){ fin(d && d.dias ? d : null, !!(d && d.dias)); }, function(){ fin(null, false); }); } catch (e){ fin(null, false); }
   }
-  function rgVentana(){
+  /* ET0 diaria para el riego: la de Chincolco y, donde la estación no publicó, la estimada con las estaciones de respaldo (pronostico/semanas.json). */
+  function rgEtDias(){
     if (!rgET || !rgET.dias) return null;
-    var ks = Object.keys(rgET.dias).sort(), last = "";
-    for (var i = ks.length - 1; i >= 0; i--){ if (rgET.dias[ks[i]] != null){ last = ks[i]; break; } }
+    swCarga();
+    var o = {}, res = {}, k, w;
+    for (k in rgET.dias) o[k] = rgET.dias[k];
+    if (SW.d && SW.d.semanas){ for (w in SW.d.semanas){ var dd = SW.d.semanas[w].dias || {}; for (k in dd){ if (dd[k] && dd[k].resp && dd[k].et0 != null && o[k] == null){ o[k] = dd[k].et0; res[k] = 1; } } } }
+    return { dias: o, resp: res };
+  }
+  function rgVentana(){
+    var E = rgEtDias(); if (!E) return null;
+    var ks = Object.keys(E.dias).sort(), last = "";
+    for (var i = ks.length - 1; i >= 0; i--){ if (E.dias[ks[i]] != null){ last = ks[i]; break; } }
     if (!last) return null;
-    var ini = addDays(last, -6), s = 0, n = 0;
-    for (var d = ini; d <= last; d = addDays(d, 1)){ var v = rgET.dias[d]; if (v != null){ s += Number(v) || 0; n++; } }
+    var ini = addDays(last, -6), s = 0, n = 0, nr = 0;
+    for (var d = ini; d <= last; d = addDays(d, 1)){ var v = E.dias[d]; if (v != null){ s += Number(v) || 0; n++; if (E.resp[d]) nr++; } }
     if (n < 4) return null;
-    return { ini: ini, fin: last, n: n, et0: s * 7 / n };
+    return { ini: ini, fin: last, n: n, nr: nr, et0: s * 7 / n };
   }
   function rgFactor(){
     var c = S.rgFac, f = c ? Number(c.factor) : 0, hoy = fecha(); if (!(f > 0 && f <= 1.5)) f = RG_FAC0;
@@ -8002,7 +8026,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var app = ap.length ? ap.reduce(function(a, b){ return a + b; }, 0) / ap.length : 0, cov = need > 0 ? app / need : 1;
     var est = cov >= 1.15 ? ["info", "Exceso"] : cov >= 0.9 ? ["ok", "Al día"] : cov >= 0.7 ? ["idle", "Déficit leve"] : ["warn", "Déficit alto"];
     var atras = difDias(v.fin, fecha());
-    sec.appendChild(el("p", "sub", "Del " + fmtD2(v.ini) + " al " + fmtD2(v.fin) + " · evapotranspiración " + nf(v.et0, 1) + " mm" + (v.n < 7 ? " (estimada con " + v.n + " de 7 días)" : "") + (atras > 2 ? " · el último dato es de hace " + atras + " días" : "")));
+    sec.appendChild(el("p", "sub", "Del " + fmtD2(v.ini) + " al " + fmtD2(v.fin) + " · evapotranspiración " + nf(v.et0, 1) + " mm" + (v.n < 7 ? " (estimada con " + v.n + " de 7 días)" : "") + (v.nr ? " · " + v.nr + (v.nr === 1 ? " día" : " días") + " con estaciones de respaldo" : "") + (atras > 2 ? " · el último dato es de hace " + atras + " días" : "")));
     var hd = el("div", "who"); var big = el("b", "rgs-big", nf(need, 1)); big.appendChild(el("small", null, " h por sector")); hd.appendChild(big); hd.appendChild(el("span", "chip " + est[0], est[1] + " · " + nf(cov * 100, 0) + " %")); sec.appendChild(hd);
     sec.appendChild(el("p", "note", "Con el Kc de tabla (0,79 a 0,96) serían " + nf(lo, 1) + " a " + nf(hi, 1) + " h."));
     sec.appendChild(pnSeg(rgRepinta));

@@ -1636,6 +1636,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     <div class="field"><label for="peJorn">Tipo de jornada habitual</label><select id="peJorn"></select></div>
     <div class="field"><label id="peDiasL">Días en que debe llegar</label><div class="ro-q" id="peDias" role="group" aria-labelledby="peDiasL"></div><p class="note">Si en uno de esos días no marca su llegada, la app te pregunta si no llegó.</p></div>
     <div class="field"><label for="peHora">Hora de ingreso</label><input type="time" id="peHora" value="08:00"></div>
+    <div class="field"><label for="peMeta">Horas de práctica a cumplir (solo practicantes)</label><input type="number" id="peMeta" min="0" max="2000" step="1" inputmode="numeric" placeholder="Ej: 360"></div>
+    <div class="field"><label for="peMetaDesde">Inicio de la práctica</label><input type="date" id="peMetaDesde"></div>
+    <p class="note">Las horas hechas se cuentan con su registro de llegada y salida desde esa fecha (la app guarda los últimos 70 días de asistencia).</p>
     <div class="field"><label for="peNac">Fecha de nacimiento</label><input type="date" id="peNac"></div>
     <div class="field"><label for="peTel">Teléfono</label><input type="tel" id="peTel" maxlength="20" inputmode="tel" placeholder="Ej: +56 9 1234 5678"></div>
     <button type="button" class="tg" id="peEdad" aria-pressed="false"><span>Mostrar la edad en esta ficha</span><span class="st" id="peEdadSt">No</span></button>
@@ -10388,7 +10391,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     return f;
   }
 
-  var FUNC = ["Riego","Poda","Control de malezas","Aplicaciones","Fertilización","Cosecha","Maquinaria","Mantención","Supervisión","Otra"];
+  var FUNC = ["Riego","Poda","Control de malezas","Aplicaciones","Fertilización","Cosecha","Maquinaria","Mantención","Supervisión","Practicante","Otra"];
   var JORN = ["Horario fijo (contrato)","Por pedido (a trato)","Completa","Media jornada","Por tarea","Por día (temporero)"];
   function fill(sel, list, val){
     sel.replaceChildren();
@@ -10431,11 +10434,20 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     $(px + "Edad").onclick = function(){ pintaEdad(px, $(px + "Edad").getAttribute("aria-pressed") !== "true"); infoNac(px); };
     $(px + "Nac").onchange = function(){ infoNac(px); };
   });
+  /* Práctica: horas hechas (según llegada y salida) frente a la meta de la ficha. */
+  function practicaAvance(p){
+    var meta = Number(p && p.metaHoras) || 0; if (!meta) return null;
+    var em = String(p.email || "").trim().toLowerCase(), nm = String(p.nombre || "").trim().toLowerCase(), now = Date.now(), hy = fecha(), min = 0, dias = 0;
+    var id = Object.keys(S.team).filter(function(k){ var t = S.team[k]; return (em && String(t.email || "").trim().toLowerCase() === em) || String(t.nombre || "").trim().toLowerCase() === nm; })[0];
+    if (id) (S.team[id].dias || []).forEach(function(d){ if (d.fecha > hy || (p.metaDesde && d.fecha < p.metaDesde) || !d.tramos || !d.tramos.length) return; var m = mins(d.tramos, d.fecha === hy ? now : null); if (m > 0){ min += m; dias++; } });
+    var h = min / 60;
+    return { meta: meta, h: h, falta: Math.max(0, meta - h), pct: Math.min(100, h / meta * 100), dias: dias, sinCuenta: !id };
+  }
   var peDias = { dias: [], desde: "" };
   function abrirPersona(p){
     perEd = p || {};
     $("peTitle").textContent = p ? "Editar persona" : "Agregar persona";
-    $("peNombre").value = (p && p.nombre) || ""; $("peApodo").value = (p && p.apodo) || ""; $("peEmail").value = (p && p.email) || ""; $("peNac").value = (p && p.nac) || ""; $("peTel").value = (p && p.tel) || ""; pintaEdad("pe", !!(p && p.mostrarEdad)); infoNac("pe");
+    $("peNombre").value = (p && p.nombre) || ""; $("peApodo").value = (p && p.apodo) || ""; $("peEmail").value = (p && p.email) || ""; $("peNac").value = (p && p.nac) || ""; $("peMeta").value = (p && p.metaHoras) || ""; $("peMetaDesde").value = (p && p.metaDesde) || ""; $("peTel").value = (p && p.tel) || ""; pintaEdad("pe", !!(p && p.mostrarEdad)); infoNac("pe");
     fill($("peFunc"), FUNC, (p && p.funcion) || FUNC[0]); fill($("peJorn"), JORN, (p && p.jornada) || JORN[0]);
     peDias = (nlPlanDe(p || {}) || { dias: [], hora: "08:00" }); $("peHora").value = peDias.hora || "08:00"; peDias = { dias: peDias.dias.slice(), desde: peDias.desde || "" };
     var cdw = $("peDias"); cdw.textContent = ""; for (var di = 1; di <= 7; di++){ (function(dd){ var bt = el("button", "nl-op", NL_D[dd]); bt.type = "button"; bt.setAttribute("aria-label", NL_DN[dd]); bt.setAttribute("aria-pressed", peDias.dias.indexOf(dd) >= 0 ? "true" : "false"); bt.onclick = function(){ var i = peDias.dias.indexOf(dd); if (i >= 0) peDias.dias.splice(i, 1); else peDias.dias.push(dd); bt.setAttribute("aria-pressed", i >= 0 ? "false" : "true"); }; cdw.appendChild(bt); })(di % 7); }
@@ -10454,7 +10466,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var b = $("peOk"); b.disabled = true;
     try {
       var ref = perEd.id ? S.db.doc("personal/" + perEd.id) : S.db.collection("personal").doc();
-      await ref.set({ nombre: nombre, apodo: $("peApodo").value.trim(), email: vsMail($("peEmail").value), funcion: $("peFunc").value, jornada: $("peJorn").value, nac: $("peNac").value || "", tel: $("peTel").value.trim(), mostrarEdad: $("peEdad").getAttribute("aria-pressed") === "true", plan: peDias.dias.length ? { dias: peDias.dias.slice().sort(), hora: $("peHora").value || "08:00", desde: peDias.desde || fecha() } : { sin: true } });
+      await ref.set({ nombre: nombre, apodo: $("peApodo").value.trim(), email: vsMail($("peEmail").value), funcion: $("peFunc").value, jornada: $("peJorn").value, nac: $("peNac").value || "", tel: $("peTel").value.trim(), metaHoras: Math.max(0, Math.round(Number($("peMeta").value) || 0)), metaDesde: $("peMetaDesde").value || "", mostrarEdad: $("peEdad").getAttribute("aria-pressed") === "true", plan: peDias.dias.length ? { dias: peDias.dias.slice().sort(), hora: $("peHora").value || "08:00", desde: peDias.desde || fecha() } : { sin: true } });
       $("perSheet").hidden = true; toast("Persona guardada");
     } catch (err){ toast("No se pudo guardar. Intenta de nuevo."); }
     b.disabled = false;
@@ -10538,7 +10550,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var rows = el("div", "rows");
     if (!S.personal.length) rows.appendChild(el("p", "note", "Aún no hay personas en el directorio."));
     S.personal.forEach(function(p){
-      var r = el("div", "row"); var l = el("span", "l"); l.appendChild(el("b", null, p.nombre + (apodoDe(p.nombre) ? " · «" + apodoDe(p.nombre) + "»" : ""))); l.appendChild(document.createElement("br")); l.appendChild(el("span", "note", [p.funcion, p.jornada, nlTxtPlan(nlPlanDe(p))].filter(Boolean).join(" · "))); var npd = nlPend().filter(function(x){ return x.g.nombre === p.nombre && x.f === fecha(); })[0]; if (npd){ l.appendChild(document.createElement("br")); l.appendChild(el("span", "chip lem", "No llegó hoy · por confirmar")); } var gg = gente().filter(function(g){ return g.col === "personal" && g.id === p.id; })[0]; if (gg){ var pc = proxCumple(gg.nac, fecha()); if (pc) { l.appendChild(document.createElement("br")); l.appendChild(el("span", "cum", "Cumple el " + fmtD2(pc.fecha).replace(/ \d{4}$/, ""))); } if (incompleta(gg)){ l.appendChild(document.createElement("br")); l.appendChild(el("span", "chip inc", "Incompleta")); } }
+      var r = el("div", "row"); var l = el("span", "l"); l.appendChild(el("b", null, p.nombre + (apodoDe(p.nombre) ? " · «" + apodoDe(p.nombre) + "»" : ""))); l.appendChild(document.createElement("br")); l.appendChild(el("span", "note", [p.funcion, p.jornada, nlTxtPlan(nlPlanDe(p))].filter(Boolean).join(" · "))); var pav = practicaAvance(p); if (pav){ l.appendChild(document.createElement("br")); l.appendChild(el("span", "chip lem", "Práctica: " + nf(pav.h, 1) + " de " + nf(pav.meta, 0) + " h · faltan " + nf(pav.falta, 1) + " h (" + nf(pav.pct, 0) + " %)")); if (pav.sinCuenta){ l.appendChild(document.createElement("br")); l.appendChild(el("span", "note", "Sin cuenta enlazada por email: no hay horas que contar.")); } } var npd = nlPend().filter(function(x){ return x.g.nombre === p.nombre && x.f === fecha(); })[0]; if (npd){ l.appendChild(document.createElement("br")); l.appendChild(el("span", "chip lem", "No llegó hoy · por confirmar")); } var gg = gente().filter(function(g){ return g.col === "personal" && g.id === p.id; })[0]; if (gg){ var pc = proxCumple(gg.nac, fecha()); if (pc) { l.appendChild(document.createElement("br")); l.appendChild(el("span", "cum", "Cumple el " + fmtD2(pc.fecha).replace(/ \d{4}$/, ""))); } if (incompleta(gg)){ l.appendChild(document.createElement("br")); l.appendChild(el("span", "chip inc", "Incompleta")); } }
       var e = el("button", null, "Editar"); e.style.minHeight = "44px"; e.onclick = function(){ abrirPersona(p); };
       r.appendChild(l); if (S.owner){ var nb = el("button", null, "No llegó hoy"); nb.type = "button"; nb.style.minHeight = "44px"; nb.onclick = function(){ nlAbre(nlGente().filter(function(x){ return x.nombre === p.nombre; })[0] || { nombre: p.nombre, pid: p.id }, fecha()); }; r.appendChild(nb); } r.appendChild(e); rows.appendChild(r);
     });

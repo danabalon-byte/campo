@@ -10,9 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Descargar ET0 y actualizar archivos
+      - name: Descargar ET0 y actualizar archivos (si Chincolco está caída no corta el flujo)
+        continue-on-error: true
         run: python3 et0/actualizar.py
-      - name: Descargar grados día y heladas
+      - name: Descargar grados día y heladas (no corta el flujo si falla)
+        continue-on-error: true
         run: python3 clima/actualizar.py
       - name: Guardar temperatura y clima diario en el CSV (no detiene el flujo si falla)
         continue-on-error: true

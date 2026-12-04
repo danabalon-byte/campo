@@ -4066,7 +4066,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     }
     if (S.owner){ var lo = limOrdenPend(); if (lo.length) out.push({ sev: 3, titulo: "Limón: cuarteles y «Limón completo»", lineas: [["rg", "Por ordenar", "Los " + lo.length + " sectores de limón del plano pasan a «Cuartel 1…» (labores) y el riego y la fertilización quedan en «Limón completo». Podrás cambiarle el nombre desde «Editar sector»."]], acciones: [{ txt: "Ordenar limones", pri: true, doble: true, aria: "Renombrar los sectores de limón como cuarteles y dejar el riego en Limón completo", fn: limOrdena }], ir: function(){ S.screen = "campo"; render(); } }); }
     if (S.owner){ var ld = limDefPend(); if (ld.faltan.length || ld.otros.length || ld.arb) out.push({ sev: 3, titulo: "Programa definitivo de limones", lineas: [["rg", "Por aplicar", "Desde el lun 16 nov · lunes a sábado hasta el 31 dic · 1,5 h con fertilización (" + frPlantas() + " árboles)" + (ld.otros.length ? " · se borran " + ld.otros.length + " riegos de limones que no calzan" : "")]], acciones: [{ txt: "Aplicar programa", pri: true, doble: true, aria: "Aplicar el programa definitivo de riego de limones", fn: limAplicaDef }], ir: function(){ S.screen = "agenda"; render(); } }); }
-    if (S.owner){ var pp = propCalc(); if (pp && pp.pend) out.push({ sev: 3, titulo: "Propuesta de riego de la semana", lineas: [["rg", "Por aprobar", pp.items.filter(function(it){ return it.dias.length && it.cambia; }).map(function(it){ return it.titulo.split(" (")[0] + " " + rgHtxt(it.h) + (it.key === "nog" ? " por sector" : " por riego"); }).join(" · ") + " · programa del asesor ajustado con la evapotranspiración"]], acciones: [{ txt: "Revisar propuesta", pri: true, aria: "Revisar la propuesta de riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
+    if (S.owner){ var pp = propCalc(); if (pp && pp.pend) out.push({ sev: 3, titulo: "Propuesta de riego del ciclo", lineas: [["rg", "Por aprobar", pp.items.filter(function(it){ return it.dias.length && it.cambia; }).map(function(it){ return it.titulo.split(" (")[0] + " " + rgHtxt(it.h) + (it.key === "nog" ? " por sector" : " por riego"); }).join(" · ") + " · programa del asesor ajustado con la evapotranspiración"]], acciones: [{ txt: "Revisar propuesta", pri: true, aria: "Revisar la propuesta de riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
     if (S.manager){ var au = rgAuditoria(); if (au.length) out.push({ sev: 3, titulo: "Riegos que se cruzan", lineas: au.slice(0, 3).map(function(a){ return ["rg", "Revisar", a.txt]; }), acciones: [{ txt: "Ordenar: limones primero", pri: true, aria: "Reordenar los riegos programados, limones primero", fn: rgOrdenar }], ir: function(){ S.screen = "agenda"; render(); } }); }
     if (S.manager){ var cz = swCruce(); if (cz && cz.alerta) out.push({ sev: cz.col === "rd" ? 2 : 3, titulo: cz.est === "def" ? "Riego de nogales con déficit en este ciclo" : "Riego de nogales con exceso en este ciclo", lineas: [["rg", cz.est === "def" ? "Déficit" : "Exceso", nf(Math.abs(cz.dif), 1) + " h por sector (" + nf(Math.abs(cz.pct), 0) + " %) frente a lo que pide la proyección de " + nf(cz.mm, 1) + " mm. " + swTextoAjuste(cz)]], acciones: [{ txt: "Ver el riego", pri: true, aria: "Ver el riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
     riegosAtrasados().forEach(function(t){
@@ -7867,7 +7867,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function propDow(d){ return new Date(d + "T12:00:00Z").getUTCDay(); }
   function propCalc(){
     rgCargaET(); var v = rgVentana(); if (!v) return null;
-    var hy = fecha(), ws = weekStart(addDays(hy, 3)), fc = rgFactor(), ng = rgGrupo(), sc = rgLimSec(), items = [], dias = [], i;
+    var hy = fecha(), ws = cicloIni(addDays(hy, 1)), fc = rgFactor(), ng = rgGrupo(), sc = rgLimSec(), items = [], dias = [], i;
     for (i = 0; i < 7; i++){ var d0 = addDays(ws, i); if (d0 >= hy) dias.push(d0); }
     function progH(sids, d){ var h = 0; S.tareas.forEach(function(t){ if (t.tipo === "riego" && t.estado !== "hecha" && t.fecha === d && sids.indexOf(t.sectorId) >= 0) h += Number(t.horas) || 0; }); return h / sids.length; }
     if (ng.length){
@@ -7884,7 +7884,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     }
     if (!items.length) return null;
     var tot = 0; items.forEach(function(it){ tot += it.m3; });
-    var dec = S.rgProp && S.rgProp.semana === ws ? S.rgProp : null;
+    var dec = S.rgProp && (S.rgProp.semana === ws || S.rgProp.semana === addDays(ws, 6)) ? S.rgProp : null;  /* ciclo martes-lunes; semana===ws+6 es una decisión antigua guardada con clave de lunes */
     return { ws: ws, hy: hy, v: v, fc: fc, items: items, dias: dias, m3: tot, pct: tot / DERECHO_SEM * 100, dec: dec, pend: !dec && items.some(function(it){ return it.cambia && it.dias.length; }) };
   }
   function propRepinta(){ var o = $("rgProp"); if (!o) return; var n = propNodo(); if (n) o.replaceWith(n); else o.remove(); }
@@ -7893,9 +7893,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var P = propCalc(); if (!P) return null;
     var sec = el("section", "card sect ab-pl"); sec.id = "rgProp";
     var ini = fmtD2(P.dias[0] || P.ws), fin = fmtD2(addDays(P.ws, 6));
-    sec.appendChild(el("h2", null, "Propuesta de riego · semana del " + fmtD2(P.ws) + " al " + fin));
+    sec.appendChild(el("h2", null, "Propuesta de riego · ciclo del " + fmtD2(P.ws) + " al " + fin));
     if (P.dec){
-      sec.appendChild(el("p", "sub", "Esta semana la propuesta quedó " + (P.dec.estado === "aprobada" ? "aprobada" : "no aprobada") + (P.dec.por ? " por " + P.dec.por : "") + (P.dec.ts ? " el " + fmtD2(fecha(new Date(P.dec.ts))) : "") + "."));
+      sec.appendChild(el("p", "sub", "En este ciclo la propuesta quedó " + (P.dec.estado === "aprobada" ? "aprobada" : "no aprobada") + (P.dec.por ? " por " + P.dec.por : "") + (P.dec.ts ? " el " + fmtD2(fecha(new Date(P.dec.ts))) : "") + "."));
       if (P.dec.resumen) sec.appendChild(el("p", "note", P.dec.resumen));
       var rb = el("button", "small", "Volver a proponer"); rb.type = "button"; rb.onclick = async function(){ try { await S.db.doc("config/riegoPropuesta").delete(); } catch (e){ toast("No se pudo. Revisa tu señal."); } }; sec.appendChild(rb);
       return sec;

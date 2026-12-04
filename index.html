@@ -87,6 +87,13 @@ p{margin:0}
 .chip.ok{background:var(--ok-bg); color:var(--ok-fg)}
 .chip.idle{background:var(--idle-bg); color:var(--idle-fg)}
 .chip.warn{background:var(--alert-bg); color:var(--alert)}
+.alarma{background:#8f1d14;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px;box-shadow:0 0 0 3px #f3b7b0}
+.alarma .al-k{font-weight:800;letter-spacing:.02em;font-size:.8rem}
+.alarma h2{color:#fff;margin:4px 0 8px;font-size:1.25rem;line-height:1.25}
+.alarma p{color:#fff;margin:0 0 6px;font-size:1rem}
+.alarma .al-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.alarma button{min-height:48px;border-radius:12px;border:0;padding:0 16px;font-weight:800;background:#fff;color:#8f1d14}
+.alarma button.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .chip.info{background:var(--water-bg); color:var(--water)}
 .who .chip{white-space:nowrap; flex-shrink:0}
 /* botones */
@@ -4048,8 +4055,44 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     return out;
   }
   function aplicacionesAtrasadas(){ var hy = fecha(); return S.plan.filter(function(x){ return x.estado === "pendiente" && x.fecha && x.fecha < hy; }).sort(function(a, b){ return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; }); }
+  /* Alarma de déficit de agua en nogales: nivel 0 (sobre todo lo demás). Queda hasta que alguien toca «Confirmar lectura»; vuelve sola si llega una lectura nueva (otra ventana o peor estado). */
+  function alarmaDef(){
+    if (!S.manager) return null;
+    try {
+      var v = rgVentana(); if (!v) return null;
+      var cs = sectoresOrden().filter(function(c){ return c.especie === "Nogal"; }); if (!cs.length) return null;
+      var fc = rgFactor(), mmh = RG_TASA * RG_EF, need = v.et0 * fc.f / mmh; if (!(need > 0)) return null;
+      var tot = 0; cs.forEach(function(c){ S.riegos.forEach(function(r){ if (r.sectorId === c.id && r.fecha >= v.ini && r.fecha <= v.fin) tot += Number(r.horas) || 0; }); });
+      var app = tot / cs.length, cov = app / need; if (cov >= 0.9) return null;
+      var alto = cov < 0.7, key = "def_" + v.fin + "_" + (alto ? "alto" : "leve");
+      if (alarmaLeida(key)) return null;
+      return { key: key, alto: alto, titulo: "Alarma: déficit de agua en nogales" + (alto ? " (alto)" : ""), cov: cov, app: app, need: need, falta: need - app, mm: (need - app) * mmh, ini: v.ini, fin: v.fin, et0: v.et0 };
+    } catch (e){ return null; }
+  }
+  function alarmaLeida(key){ var k = String(key); try { if (S.alLeidas && S.alLeidas[k]) return true; return localStorage.getItem("alLeida_" + k) === "1"; } catch (e){ return !!(S.alLeidas && S.alLeidas[k]); } }
+  async function alarmaConfirma(key){
+    var k = String(key), rec = { por: S.nombre || "", ts: new Date().toISOString() };
+    S.alLeidas = Object.assign({}, S.alLeidas || {}); S.alLeidas[k] = rec;
+    try { localStorage.setItem("alLeida_" + k, "1"); } catch (e){}
+    render();
+    try { await pfUp("config/alertasLeidas", (function(){ var o = {}; o[k] = rec; return o; })()); toast("Lectura confirmada"); }
+    catch (e){ toast("Quedó confirmada solo en este equipo. Revisa tu señal."); }
+  }
+  function alarmaNodo(){
+    var a = alarmaDef(); if (!a) return null;
+    var b = el("section", "alarma"); b.id = "alarmaDef"; b.setAttribute("role", "alert");
+    b.appendChild(el("div", "al-k", "ALARMA · NIVEL 1"));
+    b.appendChild(el("h2", null, a.titulo));
+    b.appendChild(el("p", null, "Aplicaste " + nf(a.app, 1) + " de " + nf(a.need, 1) + " h por sector (" + nf(a.cov * 100, 0) + " %) del " + fmtD2(a.ini) + " al " + fmtD2(a.fin) + ", con " + nf(a.et0, 1) + " mm de evapotranspiración."));
+    b.appendChild(el("p", null, "Faltaron " + nf(a.falta, 1) + " h por sector, unos " + nf(a.mm, 0) + " mm de agua efectiva. Revisa y ajusta el programa."));
+    var bs = el("div", "al-b");
+    var ok = el("button", null, "Confirmar lectura"); ok.type = "button"; ok.onclick = function(){ alarmaConfirma(a.key); }; bs.appendChild(ok);
+    if (S.screen !== "riego"){ var ver = el("button", "sec", "Ver el riego"); ver.type = "button"; ver.onclick = function(){ S.screen = "riego"; render(); }; bs.appendChild(ver); }
+    b.appendChild(bs); return b;
+  }
   function alertasHome(){
     var out = [];
+    (function(){ var a = alarmaDef(); if (a) out.push({ sev: 0, titulo: a.titulo, lineas: [["rg", "Déficit", nf(a.cov * 100, 0) + " % de lo que pide la evapotranspiración · faltan " + nf(a.falta, 1) + " h por sector"]], acciones: [{ txt: "Confirmar lectura", pri: true, aria: "Confirmar lectura de la alarma de déficit de agua", fn: function(){ alarmaConfirma(a.key); } }], ir: function(){ S.screen = "riego"; render(); } }); })();
     avisosCampo().forEach(function(z){
       var lineas = [];
       if (z.rein) lineas.push(["rein", "No entrar", "hasta el " + fmtFH.format(new Date(z.rein))]);
@@ -4071,7 +4114,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (S.owner){ var ld = limDefPend(); if (ld.faltan.length || ld.otros.length || ld.arb) out.push({ sev: 3, titulo: "Programa definitivo de limones", lineas: [["rg", "Por aplicar", "Desde el lun 16 nov · lunes a sábado hasta el 31 dic · 1,5 h con fertilización (" + frPlantas() + " árboles)" + (ld.otros.length ? " · se borran " + ld.otros.length + " riegos de limones que no calzan" : "")]], acciones: [{ txt: "Aplicar programa", pri: true, doble: true, aria: "Aplicar el programa definitivo de riego de limones", fn: limAplicaDef }], ir: function(){ S.screen = "agenda"; render(); } }); }
     if (S.owner){ var pp = propCalc(); if (pp && pp.pend) out.push({ sev: 3, titulo: "Propuesta de riego del ciclo", lineas: [["rg", "Por aprobar", pp.items.filter(function(it){ return it.dias.length && it.cambia; }).map(function(it){ return it.titulo.split(" (")[0] + " " + rgHtxt(it.h) + (it.key === "nog" ? " por sector" : " por riego"); }).join(" · ") + " · programa del asesor ajustado con la evapotranspiración"]], acciones: [{ txt: "Revisar propuesta", pri: true, aria: "Revisar la propuesta de riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
     if (S.manager){ var au = rgAuditoria(); if (au.length) out.push({ sev: 3, titulo: "Riegos que se cruzan", lineas: au.slice(0, 3).map(function(a){ return ["rg", "Revisar", a.txt]; }), acciones: [{ txt: "Ordenar: limones primero", pri: true, aria: "Reordenar los riegos programados, limones primero", fn: rgOrdenar }], ir: function(){ S.screen = "agenda"; render(); } }); }
-    if (S.manager){ var cz = swCruce(); if (cz && cz.alerta) out.push({ sev: cz.col === "rd" ? 2 : 3, titulo: cz.est === "def" ? "Riego de nogales con déficit en este ciclo" : "Riego de nogales con exceso en este ciclo", lineas: [["rg", cz.est === "def" ? "Déficit" : "Exceso", nf(Math.abs(cz.dif), 1) + " h por sector (" + nf(Math.abs(cz.pct), 0) + " %) frente a lo que pide la proyección de " + nf(cz.mm, 1) + " mm. " + swTextoAjuste(cz)]], acciones: [{ txt: "Ver el riego", pri: true, aria: "Ver el riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
+    if (S.manager){ var cz = swCruce(); if (cz && cz.alerta && cz.est === "exc") out.push({ sev: cz.col === "rd" ? 2 : 3, titulo: cz.est === "def" ? "Riego de nogales con déficit en este ciclo" : "Riego de nogales con exceso en este ciclo", lineas: [["rg", cz.est === "def" ? "Déficit" : "Exceso", nf(Math.abs(cz.dif), 1) + " h por sector (" + nf(Math.abs(cz.pct), 0) + " %) frente a lo que pide la proyección de " + nf(cz.mm, 1) + " mm. " + swTextoAjuste(cz)]], acciones: [{ txt: "Ver el riego", pri: true, aria: "Ver el riego de la semana", fn: function(){ S.screen = "riego"; render(); } }], ir: function(){ S.screen = "riego"; render(); } }); }
     riegosAtrasados().forEach(function(t){
       var d = diasDesde(t.fecha), h = t.horas ? nf(t.horas, 1) + " h programadas" : "";
       var acc = [{ txt: "Ya lo regué", pri: true, aria: "Registrar el riego atrasado de " + (t.sector || "sector"), fn: function(){ riegoDeTarea(t); } }];
@@ -5649,10 +5692,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     }
     var hl = buildHoyLista(); if (hl) f.appendChild(hl);
     var hp = buildPendientes(); if (hp) f.appendChild(hp);
-    var al = alertasHome();
+    var al = alertasHome(); var amN = alarmaNodo(); if (amN) f.insertBefore(amN, f.firstChild);
     if (al.length){
       var sevMax = al.reduce(function(m, z){ return Math.min(m, z.sev); }, 9);
-      var ab = el("section", "alerta-campo " + (sevMax === 1 ? "" : sevMax === 2 ? "suave" : sevMax === 3 ? "info" : "neutra")); ab.id = "alertasCard"; ab.setAttribute("role", "alert");
+      var ab = el("section", "alerta-campo " + (sevMax <= 1 ? "" : sevMax === 2 ? "suave" : sevMax === 3 ? "info" : "neutra")); ab.id = "alertasCard"; ab.setAttribute("role", "alert");
       var ah = el("div", "ac-h"); var ai = el("span", "ti"); ai.appendChild(ico("alerta")); ah.appendChild(ai); ah.appendChild(el("h2", null, "Alertas (" + al.length + ")")); ab.appendChild(ah);
       var ver = S.alAb ? al : al.slice(0, 3);
       ver.forEach(function(z){
@@ -8188,7 +8231,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   }
   function buildRiego(){
     var f = document.createDocumentFragment();
-    f.appendChild(ph("riego")); var pgn = rvNodo(); if (pgn) f.appendChild(pgn);
+    f.appendChild(ph("riego")); var amR = alarmaNodo(); if (amR) f.appendChild(amR); var pgn = rvNodo(); if (pgn) f.appendChild(pgn);
     var acts = el("div", "rg-act" + (S.manager ? "" : " uno")); var reg = el("button", "primary", "Registrar riego"); reg.onclick = abrirRiego; acts.appendChild(reg);
     if (S.manager){ var prg = el("button", null, "Programar riego"); prg.onclick = abrirProgramar; acts.appendChild(prg); }
     f.appendChild(acts);
@@ -11496,7 +11539,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function ccCard(tit, cuenta){ var c = el("section", "card sect"), h = el("h2", null, tit); if (cuenta != null) h.appendChild(el("span", "c", String(cuenta))); c.appendChild(h); return c; }
   var CC_K = { aplic: ["Aplicar", "lem"], riego: ["Riego", "wat"], trabajo: ["Trabajo", "ok"], otra: ["Tarea", "idle"], perm: ["Permiso", "idle"] };
   function buildCentro(){
-    var hy = fecha(), root = el("div", "cc");
+    var hy = fecha(), root = el("div", "cc"); var amC = alarmaNodo(); if (amC) root.appendChild(amC);
     var al = alertasHome(), ev = eventosDia(hy).filter(function(e){ return !e.nc; }), porHacer = ev.filter(function(e){ return !e.hecho; });
     var porAut = nPend() + S.trabajos.filter(function(t){ return t.rev === "pendiente"; }).length + S.cosechas.filter(function(c){ return c.rev === "pendiente"; }).length, nSt = alertasStock().length;
     var hero = el("div", "cc-hero"), hl = el("div"); hl.appendChild(el("small", null, etiquetaLarga(hy).replace(/^./, function(c){ return c.toUpperCase(); })));
@@ -11507,7 +11550,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var c1 = ccCard("Necesita tu decisión", al.length);
     if (!al.length) c1.appendChild(el("p", "note", "No hay nada pendiente. Las alertas y las cosas por autorizar aparecen aquí."));
     al.slice(0, S.ccTodas ? 99 : 8).forEach(function(z){
-      var r = el("div", "cc-r"), l0 = z.lineas[0] || ["pm", "", ""], ch = el("span", "chip " + (z.sev === 1 ? "warn" : z.sev === 2 ? "lem" : z.sev === 3 ? "wat" : "idle"), l0[1] || "Aviso"); r.appendChild(ch);
+      var r = el("div", "cc-r"), l0 = z.lineas[0] || ["pm", "", ""], ch = el("span", "chip " + (z.sev <= 1 ? "warn" : z.sev === 2 ? "lem" : z.sev === 3 ? "wat" : "idle"), l0[1] || "Aviso"); r.appendChild(ch);
       var t = el("div", "t go"); t.setAttribute("role", "button"); t.tabIndex = 0; t.onclick = z.ir; t.onkeydown = function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); z.ir(); } };
       t.appendChild(el("b", null, z.titulo)); z.lineas.forEach(function(ln){ t.appendChild(el("small", null, ln[2])); }); r.appendChild(t);
       (z.acciones || []).slice(0, 2).forEach(function(x){ var bt = el("button", "small" + (x.pri ? " ac-pri" : ""), x.txt); bt.type = "button"; if (x.aria) bt.setAttribute("aria-label", x.aria); var armed = false;
@@ -12247,6 +12290,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     }, function(){ S.okDias = true; render(); });
     db.doc("config/asesor").onSnapshot(function(s){ S.asesor = s.exists ? s.data() : {}; cpRepinta(); if (S.screen === "cosecha") render(); }, function(){});
     db.doc("config/riegoFactor").onSnapshot(function(s){ S.rgFac = s.exists ? s.data() : null; if (S.screen === "riego" || S.screen === "panel") render(); }, function(){});
+    db.doc("config/alertasLeidas").onSnapshot(function(s){ S.alLeidas = s.exists ? s.data() : {}; render(); }, function(){});
     db.doc("config/riegoPropuesta").onSnapshot(function(s){ S.rgProp = s.exists ? s.data() : null; if (S.screen === "riego" || S.screen === "home") render(); }, function(){});
     db.doc("config/huerto").onSnapshot(function(s){ S.huerto = s.exists ? s.data() : null; render(); huRefrescar(); }, function(){});
     db.collection("arboles").orderBy("ts", "desc").limit(600).onSnapshot(function(s){

@@ -524,7 +524,7 @@
     var f = el("div", "pr-c");
     T.gente.forEach(function (g) {
       var D = T.D[g.id]; sincronizaMeta(g, D);
-      var r = resumen(D), d = D.dias.filter(function (x) { return x.fecha === hoy(); })[0], k = card("Mi practicante · " + g.nombre);
+      var r = resumen(D), d = D.dias.filter(function (x) { return x.fecha === hoy(); })[0], k = card("Práctica " + g.nombre);
       k.appendChild(el("span", "pr-tag " + (abierto(d) ? "ok" : ""), abierto(d) ? "En el campo" : "Fuera de jornada"));
       k.appendChild(fila("Hoy · semana", dur(d ? minDia(d) : 0) + " · " + dur(r.sem))); k.appendChild(fila("Avance", dur(r.reg) + " de " + r.meta + " h (" + dur(r.ok) + " aprobadas)"));
       var np = porAprobar(D).length + D.sols.filter(function (s) { return s.estado === "pendiente"; }).length, nf = D.fichas.filter(function (x) { return x.estado === "enviada" || (x.duda && !x.respuesta && x.estado !== "borrador"); }).length;

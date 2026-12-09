@@ -2,8 +2,13 @@
    Sin nombres ni datos personales en el código: todo vive en Firestore (colección «practica»). */
 (function () {
   var TZ = "America/Santiago", META = 360;
+  /* Plan de práctica oficial del liceo (Especialidad Agropecuaria, mención Agricultura): 13 tareas y 9 competencias. */
   var PLAN = ["Preparar el suelo", "Regar y drenar", "Reproducción vegetal", "Alimentación y pesaje animal", "Manejo de residuos", "Registro predial", "Sanidad vegetal", "Agricultura de precisión", "Manejo de cultivos", "Podas y conducción", "Post-cosecha", "Acopio y clasificación", "Mantenimiento agrícola básico"];
-  var COMP = ["Comunicación", "Lectura técnica", "Prolijidad y resolución", "Trabajo en equipo", "Formación permanente", "Respeto y diversidad", "Uso de TIC", "Uso eficiente de recursos", "Prevención de riesgos"];
+  var PLAN_D = ["Preparar el suelo para establecer distintos tipos de cultivos y praderas, utilizando técnicas, maquinaria, instrumental analítico, implementos e insumos apropiados, considerando sistemas de producción, condiciones del terreno y ecosistema, y resguardo y protección del recurso suelo.", "Regar y drenar de acuerdo a los distintos sistemas de producción vegetal, utilizando técnicas de tipo gravitacional y equipos para el riego tecnificado, considerando los requerimientos de los cultivos, las condiciones climáticas y del terreno, el resguardo del recurso hídrico y la legislación correspondiente.", "Aplicar técnicas de reproducción vegetal, de acuerdo a las características de las especies y los planes de producción.", "Aplicar técnicas de alimentación y pesaje en planteles pecuarios con fines productivos, según la especie, el sistema y el destino de la producción.", "Manejar y disponer los residuos del proceso productivo, considerando el cuidado del ambiente, de acuerdo a la legislación vigente.", "Registrar el manejo productivo y la producción del sistema en forma manual y digital, para el control de gestión de la producción agropecuaria, utilizando formatos establecidos en el sector.", "Aplicar técnicas de sanidad vegetal y control de plagas, enfermedades y malezas a través de métodos preventivos y curativos, tanto químicos como orgánicos y biológicos, de acuerdo a las necesidades de los distintos cultivos, modalidades y destinos de la producción, cautelando la legislación sanitaria, ambiental y laboral vigente.", "Utilizar sistemas de información remota e instrumental analítico para obtener y transmitir información necesaria para la agricultura de precisión, aplicable a los manejos productivos del predio.", "Aplicar técnicas de cultivo de especies vegetales (hortícolas, frutales, cereales, cultivos industriales), al aire libre y en ambientes forzados, utilizando maquinaria, herramientas e instrumental, de acuerdo a las características fisiológicas de los cultivos, propósitos productivos, sistema de producción, características del terreno y del ecosistema, según la legislación vigente.", "Podar, ralear y conducir frutales para optimizar la producción, utilizando equipos y herramientas, de acuerdo a las características de las especies, propósitos productivos, sistemas de producción, características del terreno y clima.", "Ejecutar prácticas de post cosecha, dirigidas al fruto y al predio, a fin de resguardar la calidad del producto y sustentabilidad del predio.", "Ejecutar labores de acopio, clasificación y guarda de productos agrícolas diversos, de acuerdo a sus características fisiológicas y a sus destinos en el corto, mediano y largo plazo.", "Ejecutar acciones de mantenimiento preventivo y correctivo básico de la maquinaria, equipos e implementos agrícolas."];
+  var COMP = ["Comunicación", "Comprensión lectora técnica", "Prolijidad y resolución", "Trabajo en equipo", "Formación permanente", "Respeto y diversidad", "Uso de TICs", "Uso eficiente de recursos", "Prevención de riesgos prediales"];
+  var COMP_D = ["Comunicarse oralmente y por escrito con claridad, utilizando registros de habla y de escritura pertinentes a la situación laboral y a la relación con los interlocutores.", "Leer y utilizar distintos tipos de textos relacionados con el trabajo, tales como especificaciones técnicas y normativas diversas.", "Realizar las tareas de manera prolija, cumpliendo plazos establecidos y estándares de calidad, y buscando alternativas y soluciones cuando se presentan problemas pertinentes a las funciones desempeñadas.", "Trabajar eficazmente en equipo, coordinando acciones con otros in situ o a distancia, solicitando y prestando cooperación para el buen cumplimiento de sus tareas habituales o emergentes.", "Participar en diversas situaciones de aprendizaje, formales e informales, y calificarse para desarrollar mejor su trabajo actual o bien para asumir nuevas tareas o puestos de trabajo, en una perspectiva de formación permanente.", "Tratar con respeto a subordinados, superiores, colegas, clientes, personas con discapacidades, sin hacer distinciones de género, de clase social, de etnias u otras.", "Manejar tecnologías de la información y comunicación para obtener y procesar información pertinente al trabajo, así como para comunicar resultados, instrucciones e ideas.", "Utilizar eficientemente los insumos para los procesos productivos y disponer cuidadosamente los desechos, en una perspectiva de eficiencia energética y cuidado ambiental.", "Prevenir situaciones de riesgo y enfermedades ocupacionales, evaluando las condiciones del entorno del trabajo y utilizando los elementos de protección personal según la normativa correspondiente."];
+  /* Tareas del plan que este campo no practica. El cuadro de equivalencia admite hasta 2 «justificables de no aplicación en el predio». */
+  var NO_APLICA = { 4: "En este campo no hay planteles pecuarios. Se informa como no aplicable al predio." };
   var MOM = ["Antes", "Durante", "Después"], MAXF = 6;
   var ESTF = { borrador: "Borrador", enviada: "Enviada", cambios: "Con observaciones", aprobada: "Aprobada" };
 
@@ -85,9 +90,10 @@
   function ayuda(i, t) { var l = i.parentNode; if (l) l.appendChild(el("small", "pr-ej", t)); }
   function casillas(c, titulo, nombres, sel) {
     var d = el("details"); d.appendChild(el("summary", null, titulo)); var cks = [];
-    nombres.forEach(function (n, k) { var l = el("label", "pr-ck"), i = el("input"); i.type = "checkbox"; i.checked = (sel || []).indexOf(k + 1) >= 0; l.appendChild(i); l.appendChild(el("span", null, (k + 1) + ". " + n)); d.appendChild(l); cks.push(i); });
+    nombres.forEach(function (n, k) { if (nombres === PLAN && NO_APLICA[k + 1]) return; var l = el("label", "pr-ck"), i = el("input"); i.type = "checkbox"; i.checked = (sel || []).indexOf(k + 1) >= 0; l.appendChild(i); l.appendChild(el("span", null, (k + 1) + ". " + n)); d.appendChild(l); cks.push(i); });
     c.appendChild(d);
-    return function () { return cks.map(function (i, k) { return i.checked ? k + 1 : 0; }).filter(Boolean); };
+    var idx = nombres.map(function (n, k) { return k + 1; }).filter(function (n) { return !(nombres === PLAN && NO_APLICA[n]); });
+    return function () { return cks.map(function (i, k) { return i.checked ? idx[k] : 0; }).filter(Boolean); };
   }
   function comprimir(file) {
     return new Promise(function (ok, mal) {
@@ -158,7 +164,7 @@
   async function iniciar(db, user) {
     estilos(); document.body.classList.add("pr-on");
     var uid = await user.id(), me = await user.me(), email = String(me.email || "").toLowerCase();
-    var P = { tab: "inicio", seg: "tareas", agenda: "dia", cuad: "fichas", planAb: {}, nombre: null, cuarteles: [], aplic: [], perim: null, filtro: "" }, D = {};
+    var P = { tab: "inicio", seg: "tareas", agenda: "dia", cuad: "fichas", planAb: {}, compAb: {}, nombre: null, cuarteles: [], aplic: [], perim: null, filtro: "" }, D = {};
     var raiz = el("main"); raiz.id = "pr"; document.body.appendChild(raiz);
     var nav = el("nav"); nav.id = "prNav"; nav.setAttribute("aria-label", "Secciones"); raiz.appendChild(nav);
     var cuerpo = el("div", "pr-c"); raiz.appendChild(cuerpo);
@@ -305,18 +311,26 @@
     /* Plan de práctica del liceo: 13 tareas de la especialidad y 9 competencias, con lo que ya se documentó de cada una. */
     function enviadas(n, clave) { return D.fichas.filter(function (f) { return f.estado !== "borrador" && (f[clave] || []).indexOf(n) >= 0; }); }
     function vistaPlan(c) {
-      var cob = PLAN.map(function (t, i) { return enviadas(i + 1, "plan"); }), con = cob.filter(function (l) { return l.length; }).length;
-      var ap = PLAN.filter(function (t, i) { return cob[i].some(function (f) { return f.estado === "aprobada"; }); }).length;
-      var r = card("Mi avance en el plan"), b = el("div", "pr-bar"); b.setAttribute("role", "img"); b.setAttribute("aria-label", con + " de " + PLAN.length + " tareas con ficha enviada");
-      [con, ap].forEach(function (m) { var x = el("i"); x.style.width = (m / PLAN.length * 100) + "%"; b.appendChild(x); }); r.appendChild(b);
-      r.appendChild(fila("Tareas con ficha enviada", con + " de " + PLAN.length)); r.appendChild(fila("Con ficha aprobada", ap + " de " + PLAN.length));
-      r.appendChild(el("p", "pr-n", "Toca una tarea para ver sus fichas, lo que tienes asignado y documentar una nueva.")); c.appendChild(r);
+      var ap0 = PLAN.map(function (t, k) { return k + 1; }).filter(function (n) { return !NO_APLICA[n]; }), tot = ap0.length;
+      var cob = PLAN.map(function (t, i) { return enviadas(i + 1, "plan"); }), con = ap0.filter(function (n) { return cob[n - 1].length; }).length;
+      var ap = ap0.filter(function (n) { return cob[n - 1].some(function (f) { return f.estado === "aprobada"; }); }).length;
+      var r = card("Mi avance en el plan"), b = el("div", "pr-bar"); b.setAttribute("role", "img"); b.setAttribute("aria-label", con + " de " + tot + " tareas con ficha enviada");
+      [con, ap].forEach(function (m) { var x = el("i"); x.style.width = (m / tot * 100) + "%"; b.appendChild(x); }); r.appendChild(b);
+      r.appendChild(fila("Tareas con ficha enviada", con + " de " + tot)); r.appendChild(fila("Con ficha aprobada", ap + " de " + tot));
+      r.appendChild(el("p", "pr-n", "Es el plan oficial del liceo. Toca una tarea para leer qué se espera de ella, ver tus fichas y documentarla."));
+      if (Object.keys(NO_APLICA).length) { var na = Object.keys(NO_APLICA).length; r.appendChild(el("p", "pr-n", na + " de las " + PLAN.length + (na === 1 ? " tareas no aplica" : " tareas no aplican") + " en este campo (más abajo).")); }
+      c.appendChild(r);
       var k = card("Tareas de la especialidad");
       PLAN.forEach(function (t, i) {
-        var n = i + 1, fl = D.fichas.filter(function (f) { return (f.plan || []).indexOf(n) >= 0; }), env = cob[i], abierta = !!P.planAb[n];
-        var e = el("div", "pr-it"), cab = btn("pr-b", n + ". " + t + " — " + (env.length ? env.length + (env.length === 1 ? " ficha" : " fichas") : "sin fichas"), function () { P.planAb[n] = !abierta; pinta(); });
+        var n = i + 1, e = el("div", "pr-it");
+        if (NO_APLICA[n]) {
+          e.appendChild(el("span", "pr-tag", "No aplica en este campo")); e.appendChild(el("b", null, n + ". " + t)); e.appendChild(el("p", "pr-n", NO_APLICA[n])); e.appendChild(el("p", "pr-n", PLAN_D[i])); k.appendChild(e); return;
+        }
+        var fl = D.fichas.filter(function (f) { return (f.plan || []).indexOf(n) >= 0; }), env = cob[i], abierta = !!P.planAb[n];
+        var cab = btn("pr-b", n + ". " + t + " — " + (env.length ? env.length + (env.length === 1 ? " ficha" : " fichas") : "sin fichas"), function () { P.planAb[n] = !abierta; pinta(); });
         cab.setAttribute("aria-expanded", abierta ? "true" : "false"); e.appendChild(cab);
         if (!abierta) { if (env.length) e.appendChild(el("span", "pr-n", "Última: " + dia(env.map(function (f) { return f.fecha; }).sort().pop()))); k.appendChild(e); return; }
+        e.appendChild(el("b", null, "Qué se espera")); e.appendChild(el("p", "pr-n", PLAN_D[i]));
         var as = D.tareas.filter(function (x) { return !x.propia && x.plan === n && x.estado !== "hecha"; });
         if (as.length) { e.appendChild(el("b", null, "Asignado por tu tutora")); as.forEach(function (x) { e.appendChild(itemTarea(x)); }); }
         if (fl.length) { e.appendChild(el("b", null, "Fichas de esta tarea")); fl.forEach(function (f) { e.appendChild(itemFicha(f)); }); }
@@ -324,8 +338,12 @@
         e.appendChild(btn("pr-p", "Documentar «" + t + "»", function () { editarFicha(null, { titulo: t, plan: n }); })); k.appendChild(e);
       });
       c.appendChild(k);
-      var q = card("Competencias que he practicado"); q.appendChild(el("p", "pr-n", "Cuántas fichas enviadas marcaste en cada una."));
-      COMP.forEach(function (t, i) { q.appendChild(fila(t, String(enviadas(i + 1, "comp").length))); }); c.appendChild(q);
+      var q = card("Competencias de empleabilidad"); q.appendChild(el("p", "pr-n", "Las 9 competencias que también se evalúan. El número es cuántas fichas enviadas marcaste en cada una; toca una para leerla."));
+      COMP.forEach(function (t, i) {
+        var n = i + 1, ab = !!P.compAb[n], e = el("div", "pr-it"), cb = btn("pr-b", n + ". " + t + " — " + enviadas(n, "comp").length, function () { P.compAb[n] = !ab; pinta(); });
+        cb.setAttribute("aria-expanded", ab ? "true" : "false"); e.appendChild(cb); if (ab) e.appendChild(el("p", "pr-n", COMP_D[i])); q.appendChild(e);
+      });
+      c.appendChild(q);
     }
 
     /* ---- recorrido guiado: resalta cada parte de la app y explica para qué sirve ---- */
@@ -338,7 +356,7 @@
       { t: "Anotar una actividad", x: "Este botón abre una ficha nueva. Anota cada labor el mismo día, mientras la recuerdas bien: sirve para tu informe final.", tab: "inicio", sel: "anotar" },
       { t: "Tareas", x: "Aquí ves lo que debes hacer por día o por semana. En «Pendientes» están lo atrasado, tus propios recordatorios y las fichas por completar.", tab: "tareas", sel: "seg-tareas" },
       { t: "Cuaderno", x: "Aquí viven todas tus fichas: borradores, enviadas, con observaciones y aprobadas. Cada una lleva qué hiciste, qué aprendiste y fotos.", tab: "cuaderno", cuad: "fichas", sel: "seg-fichas" },
-      { t: "Mi plan de práctica", x: "En esta pestaña ves las 13 tareas de tu especialidad y las 9 competencias. Cada ficha que envíes suma a una tarea. Toca una tarea para ver sus fichas o documentarla.", tab: "cuaderno", cuad: "plan", sel: "seg-fichas" },
+      { t: "Mi plan de práctica", x: "En esta pestaña ves el plan oficial del liceo: las tareas de tu especialidad y las 9 competencias, con lo que se espera de cada una. Cada ficha que envíes suma a una tarea. Toca una tarea para leerla, ver sus fichas o documentarla.", tab: "cuaderno", cuad: "plan", sel: "seg-fichas" },
       { t: "Horas", x: "Aquí ves tus jornadas y si ya fueron aprobadas. Si olvidaste marcar un día o la salida, usa «Pedir corrección» y explica el motivo.", tab: "horas", sel: "historial" },
       { t: "Guía y ayuda", x: "En esta pestaña tienes lecciones cortas, una ficha de ejemplo bien hecha y una ficha de ensayo para practicar sin que se guarde nada. También puedes repetir este recorrido.", tab: "guia", sel: "nav-guia" }
     ];
@@ -464,7 +482,8 @@
         l.appendChild(leccion("4. Fotos que sirven para tu informe", "ul", ["Hasta 6 por ficha: antes, durante y después.", "Acércate al trabajo y evita el contraluz.", "Agrega un pie de foto corto: qué se ve y dónde.", "No fotografíes personas sin su permiso."]));
         l.appendChild(leccion("5. Olvidé marcar mi llegada o mi salida", "ol", ["Entra a Horas.", "Toca «Pedir corrección» en ese día o «+ Pedir un día olvidado».", "Escribe la hora correcta de llegada y de salida, y el motivo.", "Tu tutora lo revisa y lo aprueba."]));
         l.appendChild(leccion("6. Seguridad en terreno", "ul", ["No entres a un sector con aviso de reingreso.", "Usa la protección que corresponda a la labor.", "No manipules productos químicos ni maquinaria sin tu tutora.", "Ante un accidente o una duda, detente y avisa."]));
-        l.appendChild(leccion("7. Preguntas frecuentes", "ul", ["¿Quién ve mis fichas? Tu tutora y el dueño del campo.", "¿Quién aprueba mis días? Tu tutora: tú solo marcas llegada y salida.", "¿Y si no tengo señal? La app necesita señal para guardar. Anota en el teléfono y pasa la información a la ficha cuando vuelvas.", "¿Puedo editar una ficha enviada? Solo si tu tutora pidió cambios. Si no, pregúntale.", "¿Me equivoqué en una ficha de ensayo? Nada se guarda: puedes repetirla las veces que quieras."]));
+        l.appendChild(leccion("7. Cómo se evalúa tu práctica", "ul", ["Al terminar, el maestro guía evalúa cada tarea del plan y cada competencia en cuatro niveles: Excelente, Bueno, Suficiente o Insuficiente. Con el profesor tutor se convierten en una nota de 1,0 a 7,0.", "Excelente (6,0 a 7,0, sin tareas Insuficientes): aprobado con distinción. Bueno (5,0 a 5,9): aprobado. Suficiente (4,0 a 4,9): aprobado, con un máximo de 2 tareas Insuficientes justificables por no aplicarse en el predio.", "Más de 2 tareas críticas Insuficientes sin justificación: reprobado (1,0 a 3,9).", "En este campo no hay planteles pecuarios, por eso la tarea 4 aparece como «No aplica»: es una de las 2 que el plan permite justificar.", "Tus fichas, con fecha, fotos y lo que aprendiste, son la evidencia de cada tarea. Mientras más completas, más fácil es evaluarte bien."]));
+        l.appendChild(leccion("8. Preguntas frecuentes", "ul", ["¿Quién ve mis fichas? Tu tutora y el dueño del campo.", "¿Quién aprueba mis días? Tu tutora: tú solo marcas llegada y salida.", "¿Y si no tengo señal? La app necesita señal para guardar. Anota en el teléfono y pasa la información a la ficha cuando vuelvas.", "¿Puedo editar una ficha enviada? Solo si tu tutora pidió cambios. Si no, pregúntale.", "¿Me equivoqué en una ficha de ensayo? Nada se guarda: puedes repetirla las veces que quieras."]));
         c.appendChild(l);
         if (window.__salir) c.appendChild(btn("pr-b", "Cerrar sesión", function () { window.__salir(); }));
       }
@@ -572,7 +591,7 @@
   function asignar(g) {
     var h = hojaNueva("Asignar tarea"), t = campo(h.c, "Tarea", "text", ""), f = campo(h.c, "Fecha", "date", hoy());
     var s = campo(h.c, "Sector", "sel", "", [["", "Todo el campo o no aplica"]].concat((T.ctx.cuarteles || []).map(function (c) { return [c.id, c.nombre]; })));
-    var p = campo(h.c, "Tarea del plan de práctica", "sel", "", [["", "Sin clasificar"]].concat(PLAN.map(function (n, i) { return [String(i + 1), (i + 1) + ". " + n]; }))), n = campo(h.c, "Indicaciones", "area", "");
+    var p = campo(h.c, "Tarea del plan de práctica", "sel", "", [["", "Sin clasificar"]].concat(PLAN.map(function (n, i) { return [String(i + 1), (i + 1) + ". " + n]; }).filter(function (x) { return !NO_APLICA[x[0]]; }))), n = campo(h.c, "Indicaciones", "area", "");
     h.c.appendChild(btn("pr-p", "Asignar", async function () {
       if (!t.value.trim() || !f.value) { avisa("Escribe la tarea y la fecha."); return; }
       var c = (T.ctx.cuarteles || []).filter(function (x) { return x.id === s.value; })[0];
@@ -628,7 +647,7 @@
         out.push([raiz + "01 - Fichas/" + mes + "/" + base + ".html", pagina(f.titulo, cuerpo)]);
       }
       var n = coberturaPlan(D);
-      var inf = "<h2>Horas</h2><p>Meta: " + r.meta + " h. Registradas: " + dur(r.reg) + ". Aprobadas: " + dur(r.ok) + ". Jornadas: " + r.dias + ".</p><h2>Tareas del plan de práctica</h2><table><tr><th>Tarea</th><th>Fichas</th></tr>" + PLAN.map(function (t, i) { return "<tr><td>" + (i + 1) + ". " + esc(t) + "</td><td>" + n[i] + "</td></tr>"; }).join("") + "</table><h2>Actividades</h2><table><tr><th>Fecha</th><th>Labor</th><th>Qué hice</th><th>Qué aprendí</th></tr>" + fl.map(function (f) { return "<tr><td>" + esc(f.fecha) + "</td><td>" + esc(f.titulo) + "</td><td>" + esc(f.hice) + "</td><td>" + esc(f.aprendi) + "</td></tr>"; }).join("") + "</table><h2>Análisis y conclusiones</h2><p>(Por redactar por el practicante.)</p>";
+      var inf = "<h2>Horas</h2><p>Meta: " + r.meta + " h. Registradas: " + dur(r.reg) + ". Aprobadas: " + dur(r.ok) + ". Jornadas: " + r.dias + ".</p><h2>Tareas del plan de práctica</h2><table><tr><th>Tarea</th><th>Fichas</th></tr>" + PLAN.map(function (t, i) { return "<tr><td>" + (i + 1) + ". " + esc(t) + "</td><td>" + (NO_APLICA[i + 1] ? "No aplica en este campo" : n[i]) + "</td></tr>"; }).join("") + "</table><h2>Actividades</h2><table><tr><th>Fecha</th><th>Labor</th><th>Qué hice</th><th>Qué aprendí</th></tr>" + fl.map(function (f) { return "<tr><td>" + esc(f.fecha) + "</td><td>" + esc(f.titulo) + "</td><td>" + esc(f.hice) + "</td><td>" + esc(f.aprendi) + "</td></tr>"; }).join("") + "</table><h2>Análisis y conclusiones</h2><p>(Por redactar por el practicante.)</p>";
       out.push([raiz + "03 - Informe de práctica/Borrador de informe.doc", pagina("Borrador de informe de práctica - " + g.nombre, inf)]);
       var a = el("a"); a.href = URL.createObjectURL(zip(out)); a.download = "Practica " + limpio(g.nombre) + " " + hoy() + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
       avisa("Carpeta descargada");

@@ -2678,7 +2678,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 89;
+  var GUIA_V = 90;
   var GUIA = [
     ["Bienvenida", "Esta app sirve para anotar lo que pasa en el campo: cuándo llegas, qué trabajo hiciste, qué aplicaste y cuánto regaste. Todo se guarda solo y Diego lo ve.", 1, ""],
     ["Llegué y Me voy", "En «Inicio», al abrir la app te recibe una tarjeta con el saludo: toca «Llegué» para registrar tu llegada. Después, el encabezado de «Inicio» muestra el botón «Me voy» para cuando termines. Si sales a almorzar, usa «Me voy» y luego «Volví al campo».", 1, ""],
@@ -2700,7 +2700,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["Acumulador y pozo", "En la barra de abajo, junto a «Riego», está «Acumulador». Muestra el nivel del acumulador (profundidad, m³ y % lleno), cuántos días alcanza el agua con el pozo apagado y encendido, y si el pozo está encendido. Toca «Anotar el nivel»: lee la marca de la vara donde toca el agua (cm desde el borde) o escribe la profundidad, y saca la foto siempre desde el mismo punto con la vara en el cuadro. «Encender el pozo» y «Apagar el pozo» guardan la hora y, si anotas el número del caudalímetro, calculan el caudal del ciclo (m³ ÷ horas) y lo copian a «Medidores». También puedes dar partida o parar el pozo al anotar la lectura del caudalímetro en «Medidores» («Se da partida al pozo» o «Se para el pozo», con la hora), o marcar una lectura antigua como partida o parada. Con el pozo encendido, «Estimado ahora» suma lo que ha entrado desde la última medida y resta riego y evaporación; una medida nueva lo corrige. Avisa «Enciende el pozo» cuando queden pocos días de agua y si pasan más de 3 días sin anotar el nivel. Diego fija el nivel mínimo seguro y los días de aviso en «Ajustes del acumulador».", 57, ""],
     ["Riego en otro día", "En «Registrar riego» el día se elige en un calendario: toca uno o varios días en que regaste (hoy o antes). Los días en verde ya tienen riego en ese sector y los azules están programados. Si regaste en un día que estaba programado, ese pendiente se cierra solo.", 26, ""],
     ["Programar riegos", "En «Riego», el botón «Programar riego» (o «Voy a regar» dentro del formulario) agenda riegos futuros: elige el sector, los días en el calendario y las horas previstas. Puedes repetirlo cada cierto número de días hasta una fecha. Aparecen en la Agenda y en «Riegos programados», donde se pueden cambiar o quitar.", 26, "manager"],
-    ["Cómo programar el riego", "En «Riego», el botón «Cómo programar el riego en el programador» (también en «Ajustes», en Ayuda) abre una guía con cuatro pestañas: «1 · Antes» (hora y fecha del programador), «2 · Programar» (partidas, horas por estación y días, con una calculadora del horario de cada sector), «3 · Limón» (paso manual de la matriz y estación 6) y «4 · Revisar» (lista para marcar). Los pasos de botones están por verificar contra el manual.", 89, ""],
+    ["Cómo programar el riego", "En «Riego», el botón «Cómo programar el riego en el programador» (también en «Ajustes», en Ayuda) abre una guía para aprender a programar el riego, con cinco pestañas: «1 Entender» (qué es un programa, con dibujos), «2 Panel» (cómo se recorre el programador, con el botón Mode de práctica), «3 Programar» (calculadora del horario de cada sector y los pasos con lo que debes ver en el visor), «4 Limón» (paso manual de la matriz y estación 6) y «5 Revisar» (lista, práctica y qué hacer si algo falla). Los pasos están tomados del manual del Eco-Logic de Hunter.", 90, ""],
     ["Riego de los 4 nogales", "En «Programar riego» (o «Ya regué») elige la opción Nogales, al comienzo de la lista de sectores. Pon la hora en que parte el sector 1 y las horas por sector: la app calcula la hora de cada sector siguiente, sin pausas, y muestra el total de horas, a qué hora termina, el agua estimada y avisos si pasa de medianoche, se cruza con otro riego o excede el derecho de agua. Si cambias la hora de uno, los que siguen se mueven solos.", 28, "manager"],
     ["Vista de riegos programados", "En «Riego», «Riegos programados» muestra un tablero de la semana: una fila por sector y una columna por día, con las horas de cada riego (hecho, programado o atrasado). Toca un día o una celda y debajo aparece la línea de tiempo de ese día; el botón ✓ de un riego abre «Registrar riego» y, si eres encargada o dueño, tocar el riego te deja cambiarlo o quitarlo. Con las flechas cambias de semana y «Volver a esta semana» te trae de vuelta. El pulsador «Vista en vivo» cambia a una agenda: arriba dice qué sector se está regando, cuánto falta y cuál sigue, y abajo van los atrasados y los próximos días. Se actualiza sola cada minuto y el pulsador queda como lo dejaste en este teléfono.", 31, ""],
     ["Cuentas y pagos de luz", "En «Medidores» → «Tablero eléctrico», debajo del gráfico «Consumo por mes», abre la sección «Cuentas y pagos de luz». Arriba están los kWh y el total de cada cuenta de CGE, y abajo los pagos realizados con el total de los últimos 12 meses. Toca una cuenta o un pago para corregirlo, o «Registrar un pago» para anotar uno nuevo.", 84, "owner"],
@@ -2796,7 +2796,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
-    { v: 89, f: "2026-12-09", t: "Guía para programar el riego", d: "En «Riego» hay un botón nuevo, «Cómo programar el riego en el programador», que abre una guía interactiva: pasos para marcar, calculadora del horario de cada sector y cómo regar el limón (primero el paso manual de la matriz). También está en «Ajustes», en Ayuda.", g: "Cómo programar el riego" },
+    { v: 90, f: "2026-12-09", t: "Guía para aprender a programar el riego", d: "En «Riego» hay un botón nuevo, «Cómo programar el riego en el programador», con una guía ilustrada en cinco pestañas: entender qué es un programa, recorrer el panel, programar paso a paso con una calculadora del horario de cada sector, regar el limón (primero el paso manual de la matriz) y revisar con un mini quiz. También está en «Ajustes», en Ayuda.", g: "Cómo programar el riego" },
     { v: 88, f: "2026-12-09", t: "Aplicaciones en el acumulador", d: "En «Registrar aplicación» ahora puedes elegir «Acumulador» como lugar (por ejemplo, para un alguicida). No es un sector de cultivo: no cuenta en riego, superficies ni evapotranspiración, y no marca reingreso ni carencia en los cuarteles. Además, en «Ajustar stock» con «Conteo real» ahora puedes dejar un producto en 0 cuando se acaba." },
     { v: 87, f: "2026-12-09", t: "Mis horarios", d: "La encargada ve sus días trabajados (y los de la persona en práctica, solo lectura) en «Mis horarios», como calendario o como tarjetas por semana. Para corregir una hora o registrar un día sin registro usa «Solicitar corrección» o «Solicitar registro»; Diego lo aprueba. Diego puede activarle «Corregir y agregar horarios» en «Visibilidad por usuario» para que lo haga directo.", g: "Mis horarios" },
     { v: 86, f: "2026-12-04", t: "Práctica profesional", d: "Quien está en práctica entra con su propia vista (Inicio, Tareas, Cuaderno, Horas y Guía). La encargada y el dueño ven en «Inicio» (celular o computador) y «Personal» la tarjeta «Mi practicante»: asignar tareas, aprobar horas, revisar fichas y descargar la carpeta de práctica." },
@@ -2916,76 +2916,225 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
 
 
   /* ---- Guía interactiva: cómo programar el riego (programador Hunter Eco-Logic) ----
-     Espejo de campo/guia-programacion-riego-hunter.md del proyecto. Los pasos de botones y dial están por verificar contra el manual. */
-  var PG = { tab: "prep", ini: "10:30", h: 4, hechos: {} };
-  var PG_TABS = [["prep", "1 · Antes"], ["prog", "2 · Programar"], ["lim", "3 · Limón"], ["rev", "4 · Revisar"]];
-  var PG_PASOS = {
-    prep: [
-      ["Hora y fecha del programador", "Gira el dial a la posición de fecha y hora. Con + y − corrige el valor que parpadea y con ◄ ► pasa al siguiente campo. Compara con la hora real de tu teléfono: si está corrido, todo el riego parte corrido."],
-      ["«System Off» apagado", "Con el dial en System Off no riega nada, aunque el programa esté bien. Al terminar, el dial siempre vuelve a Run."],
-      ["Tener la tabla a mano", "No se programa de memoria: usa la calculadora del paso 2 o la tabla que dejó Diego."]
-    ],
-    prog: [
-      ["Una sola hora de partida por programa", "Cada hora de partida (Start Times) arranca TODAS las estaciones, una tras otra. Dial en Start Times. Pulsa PRG hasta ver la letra del programa. En 1 pon la hora de partida con + y −. En 2, 3 y 4 baja con − hasta pasar 12:00 AM: aparece OFF."],
-      ["Horas por estación", "Dial en Run Times. Con ◄ ► pasa por 1, 2, 3 y 4 y pon las mismas horas en las cuatro (por ejemplo 4:00). Estaciones 5 y 6 siempre en 0:00."],
-      ["Días de riego", "Dial en Water Days. Con ◄ ► te mueves por MO TU WE TH FR SA SU y con + o − enciendes o apagas cada día. Viernes = FR, domingo = SU."],
-      ["Ajuste estacional", "Dial en Seasonal Adj: déjalo en 100 %."],
-      ["Programas que no se usan", "El programa que no se usa lleva todas sus partidas en OFF, 0:00 en las estaciones y ningún día encendido."]
-    ],
-    lim: [
-      ["Limón: sector 6, a mano", "Aún no está conectado al programa. Se riega a mano con la estación 6 y el tiempo fijado en el programador. La estación 6 va en 0:00 en todos los programas."],
-      ["Primero el paso manual", "Abre primero el paso manual de la matriz de limones, en el costado derecho trasero del galpón (mirándolo de frente). Sin eso la estación 6 corre sin agua."],
-      ["Riego manual de la estación 6", "Dial en riego manual de una estación, elige la 6 y fija el tiempo: se corta sola al terminar. Por verificar: el nombre exacto del dial en tu equipo."],
-      ["Supervisar y cerrar", "Si el riego lleva fertirriego, hay que supervisarlo completo. Al terminar, cierra el paso manual de la matriz (por confirmar si corresponde siempre)."]
-    ],
-    rev: [
-      ["Hora y fecha correctas", ""], ["Una sola partida activa por programa", ""], ["Horas cargadas en las 4 estaciones del nogal", ""], ["Estaciones 5 y 6 en 0:00", ""],
-      ["Días correctos en cada programa", ""], ["Seasonal Adj en 100 %", ""], ["Dial en Run y System Off apagado", ""],
-      ["Paso manual de la matriz de limones en la posición correcta", ""], ["Registrado en «Riego»", ""]
-    ]
-  };
+     Espejo de campo/guia-programacion-riego-hunter.md del proyecto. Base: manual del Eco-Logic 4/6 (Hunter): se maneja con el botón Mode (una flecha recorre las funciones), no con un dial.
+     Por verificar en el equipo real: botón del riego manual de una estación y el orden exacto de las funciones. */
+  var PG = { tab: "ent", ini: "10:30", h: 4, hechos: {}, mode: 0, resp: {} };
+  var PG_TABS = [["ent", "Entender"], ["pan", "Panel"], ["prog", "Programar"], ["lim", "Limón"], ["rev", "Revisar"]];
+  var PG_FUN = [
+    ["Hora y día", "Current Time/Day", "Pone el reloj del programador: año, mes, día, formato 12 o 24 h, hora y minutos.", "▶ Current Time/Day\n  2026 · 12 · 09 · 18:25"],
+    ["Horas de partida", "Start Times", "Cada programa (A, B, C) tiene 1 a 4 horas de partida. OFF la apaga.", "▶ Start Times        A\n  1A   10:30   (2A 3A 4A OFF)"],
+    ["Duración por sector", "Run Times", "Cuánto riega cada estación: de 1 minuto a 4 horas.", "▶ Run Times          A\n  1A   4:00   (siguiente: 2A)"],
+    ["Días de riego", "Water Days", "Qué días suena la alarma: MO TU WE TH FR SA SU, o ODD / EVEN, o cada N días.", "▶ Water Days         A\n  MO TU WE TH [FR] SA SU"],
+    ["Ajuste estacional", "Seasonal Adjustment", "Sube o baja todas las horas a la vez, de 10 a 150 %. Se deja en 100 %.", "▶ Seasonal Adjustment\n  100 %"],
+    ["Sistema apagado", "System Off", "Detiene todo el riego. Para volver, se pulsa Mode una vez.", "▶ System Off\n  OFF"],
+    ["Automático", "Hora del día", "Es la pantalla normal de trabajo: el programador ejecuta lo guardado.", "  6:25 PM     (modo automático)"]
+  ];
+  var PG_COL = ["#2f7d4f", "#4f9a6c", "#79b78d", "#a8d3b5"], PG_TXT = ["#fff", "#fff", "#10281a", "#10281a"];
+  function pgCss(){
+    if ($("pgrCss")) return;
+    var st = el("style"); st.id = "pgrCss";
+    st.textContent = ".pgx{display:grid;gap:12px}.pgx .lcd{background:#1d2b1f;color:#b9f5c0;font:700 15px/1.55 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:10px 12px;white-space:pre-wrap;border:2px solid #0f1a11}"
+      + ".pgx .kr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pgx .kb{display:inline-flex;gap:5px;align-items:center;border:2px solid var(--line);border-bottom-width:4px;border-radius:10px;padding:3px 10px;font-weight:800;background:var(--surface-2);font-size:15px}"
+      + ".pgx .co{border-left:6px solid var(--accent);padding:8px 12px;border-radius:8px;background:var(--surface-2);font-size:16px}.pgx .co b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase}"
+      + ".pgx .co.rec{border-color:#2f7fd1}.pgx .co.cui{border-color:var(--alert)}.pgx svg{display:block;width:100%;height:auto}"
+      + ".pgx .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}"
+      + ".pgx .opt{text-align:left;min-height:46px;justify-content:flex-start}.pgx .opt.ok{border-color:#2f7d4f;background:#e3f3e8;color:#10281a}.pgx .opt.mal{border-color:var(--alert);background:var(--alert-bg)}"
+      + ".pgx table{width:100%;border-collapse:collapse;font-size:15px}.pgx td,.pgx th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}";
+    document.head.appendChild(st);
+  }
   function pgHora(min){ min = ((min % 1440) + 1440) % 1440; var h = Math.floor(min / 60), m = min % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
+  function pgHM(h){ var t = Math.round(h * 60); return Math.floor(t / 60) + ":" + (t % 60 < 10 ? "0" : "") + (t % 60); }
+  function pgIniMin(){ var p = String(PG.ini).split(":"); return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0); }
   function pgCalc(){
-    var p = PG.ini.split(":"), ini = (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0), h = Math.max(0, Number(PG.h) || 0), d0 = Math.floor(ini / 1440), out = [];
-    for (var i = 0; i < 4; i++){
-      var a = ini + i * h * 60, b = a + h * 60, dia = Math.floor(b / 1440) > 0 && Math.floor((b - 1) / 1440) > 0 ? " (día siguiente)" : "";
-      out.push(["Sector " + (i + 1) + " (estación " + (i + 1) + ")", pgHora(a) + " a " + pgHora(b) + dia]);
+    var ini = pgIniMin(), h = Math.max(0, Number(PG.h) || 0), out = [];
+    for (var i = 0; i < 4; i++){ var a = ini + i * h * 60, b = a + h * 60; out.push(["Sector " + (i + 1) + " (estación " + (i + 1) + ")", pgHora(a) + " a " + pgHora(b) + (b > 1440 && a < 1440 ? " (pasa a mañana)" : a >= 1440 ? " (mañana)" : "")]); }
+    var fin = ini + h * 4 * 60;
+    return { filas: out, tot: h * 4, fin: pgHora(fin) + (fin >= 1440 ? " (mañana)" : "") };
+  }
+  /* Línea de tiempo: dos filas de 24 h (día de inicio y día siguiente) con un bloque por sector. */
+  function pgLinea(ini, h, n){
+    var W = 340, X = 10, RH = 22, s = '<svg viewBox="0 0 360 126" role="img" aria-label="Línea de tiempo del riego por sector">';
+    for (var r = 0; r < 2; r++){
+      var y = 16 + r * 52;
+      s += '<text x="' + X + '" y="' + (y - 4) + '" font-size="10" style="fill:var(--muted)">' + (r ? "Día siguiente" : "Día de inicio") + '</text>';
+      s += '<rect x="' + X + '" y="' + y + '" width="' + W + '" height="' + RH + '" rx="4" style="fill:var(--surface-2);stroke:var(--line)"/>';
+      for (var t = 0; t <= 24; t += 6){ var tx = X + t / 24 * W; s += '<line x1="' + tx + '" y1="' + (y + RH) + '" x2="' + tx + '" y2="' + (y + RH + 4) + '" style="stroke:var(--muted)"/><text x="' + tx + '" y="' + (y + RH + 14) + '" font-size="9" text-anchor="middle" style="fill:var(--muted)">' + (t < 10 ? "0" : "") + t + 'h</text>'; }
     }
-    var tot = h * 4, fin = ini + tot * 60;
-    return { filas: out, tot: tot, fin: pgHora(fin) + (fin >= 1440 ? " (día siguiente)" : "") };
+    for (var i = 0; i < n; i++){
+      var a = ini + i * h * 60, b = a + h * 60, segs = [];
+      if (a < 1440) segs.push([0, a, Math.min(b, 1440)]);
+      if (b > 1440) segs.push([1, Math.max(a, 1440) - 1440, b - 1440]);
+      segs.forEach(function(sg){
+        var x = X + sg[1] / 1440 * W, w = (sg[2] - sg[1]) / 1440 * W, y2 = 16 + sg[0] * 52;
+        s += '<rect x="' + x.toFixed(1) + '" y="' + y2 + '" width="' + w.toFixed(1) + '" height="' + RH + '" style="fill:' + PG_COL[i % 4] + ';stroke:#fff;stroke-width:1"/>';
+        if (w > 15) s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y2 + 15) + '" font-size="11" font-weight="700" text-anchor="middle" style="fill:' + PG_TXT[i % 4] + '">S' + (i + 1) + '</text>';
+      });
+    }
+    return s + '</svg>';
+  }
+  function pgCard(t){ var c = el("div", "asg"); if (t) c.appendChild(el("b", null, t)); return c; }
+  function pgSvg(html){ var d = el("div"); d.innerHTML = html; return d; }
+  function pgCo(tipo, txt){ var d = el("div", "co " + tipo); d.appendChild(el("b", null, tipo === "tip" ? "Consejo" : tipo === "rec" ? "Recuerda" : "Cuidado")); d.appendChild(document.createTextNode(txt)); return d; }
+  function pgKeys(arr){ var r = el("div", "kr"); arr.forEach(function(k){ if (k === ">") r.appendChild(el("span", null, "→")); else r.appendChild(el("span", "kb", k)); }); return r; }
+  function pgLcd(t){ return el("div", "lcd", t); }
+  function pgPaso(n, titulo, porque, teclas, visor, cos){
+    var c = el("div", "asg"), h = el("div"); h.style.cssText = "display:flex;gap:10px;align-items:center";
+    h.appendChild(el("span", "num", String(n))); h.appendChild(el("b", null, titulo)); c.appendChild(h);
+    if (porque) c.appendChild(el("p", "sub", porque));
+    (teclas || []).forEach(function(k){ c.appendChild(pgKeys(k)); });
+    if (visor) c.appendChild(pgLcd(visor));
+    (cos || []).forEach(function(x){ c.appendChild(pgCo(x[0], x[1])); });
+    var lb = el("label"); lb.style.cssText = "display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700"; var cb = el("input"); cb.type = "checkbox"; cb.style.cssText = "width:24px;height:24px"; var k = "p" + n; cb.checked = !!PG.hechos[k];
+    cb.onchange = function(){ PG.hechos[k] = cb.checked; c.style.opacity = cb.checked ? ".6" : "1"; }; c.style.opacity = cb.checked ? ".6" : "1";
+    lb.appendChild(cb); lb.appendChild(document.createTextNode("Paso hecho")); c.appendChild(lb);
+    return c;
+  }
+  function pgEntender(bd){
+    var a = pgCard("La idea en 30 segundos");
+    a.appendChild(el("p", "sub", "El programador es un reloj con una agenda. Cada programa (A, B o C) es una receta con tres datos: cuándo parte, cuánto riega cada sector y qué días. Cuando llega la hora, abre el sector 1, lo riega su tiempo, lo cierra, abre el 2, y así hasta el último."));
+    a.appendChild(pgSvg('<svg viewBox="0 0 360 150" role="img" aria-label="Los tres datos de un programa: cuándo, cuánto y qué días">'
+      + '<g style="fill:var(--surface-2);stroke:var(--line)"><rect x="6" y="6" width="108" height="138" rx="12"/><rect x="126" y="6" width="108" height="138" rx="12"/><rect x="246" y="6" width="108" height="138" rx="12"/></g>'
+      + '<g style="fill:none;stroke:#2f7d4f;stroke-width:4;stroke-linecap:round"><circle cx="60" cy="48" r="20"/><path d="M60 36v13l9 6"/>'
+      + '<rect x="146" y="30" width="68" height="14" rx="3"/><path d="M158 30v14M174 30v14M190 30v14M206 30v14" style="stroke-width:2"/><path d="M146 58h68" style="stroke-width:3;stroke-dasharray:6 5"/>'
+      + '<rect x="268" y="28" width="64" height="44" rx="6"/><path d="M268 42h64M284 28v-6M316 28v-6M280 54h8M296 54h8M312 54h8" style="stroke-width:3"/></g>'
+      + '<g font-size="12" text-anchor="middle" font-weight="700" style="fill:var(--fg)"><text x="60" y="94">¿CUÁNDO parte?</text><text x="180" y="94">¿CUÁNTO riega</text><text x="180" y="108">cada sector?</text><text x="300" y="94">¿QUÉ DÍAS?</text></g>'
+      + '<g font-size="11" text-anchor="middle" style="fill:var(--muted)"><text x="60" y="126">Start Times</text><text x="180" y="126">Run Times</text><text x="300" y="126">Water Days</text></g></svg>'));
+    bd.appendChild(a);
+    var b = pgCard("Un programa por cada rutina");
+    b.appendChild(el("p", "sub", "Piensa en cada programa como una alarma distinta. Esta semana usamos dos: la alarma del viernes (Programa A) y la del domingo (Programa B). El Programa C se deja sin alarma."));
+    var tb = el("table"); tb.innerHTML = "<tr><th>Programa</th><th>Parte</th><th>Cada sector</th><th>Día</th></tr><tr><td>A</td><td>10:30</td><td>4:00 h</td><td>Viernes (FR)</td></tr><tr><td>B</td><td>09:00</td><td>3:30 h</td><td>Domingo (SU)</td></tr><tr><td>C</td><td>OFF</td><td>0:00</td><td>ninguno</td></tr>";
+    b.appendChild(tb); bd.appendChild(b);
+    var c = pgCard("Cómo se ve el Programa A en el día");
+    c.appendChild(pgSvg(pgLinea(630, 4, 4)));
+    c.appendChild(el("p", "sub", "Una sola partida a las 10:30. Los cuatro sectores riegan uno después del otro, 4 horas cada uno: 16 horas en total, hasta las 02:30 de la madrugada."));
+    c.appendChild(pgCo("rec", "El programador no riega los sectores a la vez: los recorre en fila. La hora de partida solo dice cuándo parte el primero."));
+    bd.appendChild(c);
+    var d = pgCard("El error más común: demasiadas partidas");
+    d.appendChild(pgSvg('<svg viewBox="0 0 360 96" role="img" aria-label="Una partida riega 16 horas, cuatro partidas riegan 64 horas">'
+      + '<text x="10" y="14" font-size="11" font-weight="700" style="fill:var(--fg)">1 partida (correcto)</text><rect x="10" y="20" width="85" height="22" rx="4" style="fill:#2f7d4f"/><text x="102" y="36" font-size="12" font-weight="700" style="fill:var(--fg)">16 h</text>'
+      + '<text x="10" y="62" font-size="11" font-weight="700" style="fill:var(--fg)">4 partidas activas (error)</text><rect x="10" y="68" width="340" height="22" rx="4" style="fill:#c0392b"/><text x="180" y="84" font-size="12" font-weight="700" text-anchor="middle" style="fill:#fff">64 h: el ciclo se repite 4 veces</text></svg>'));
+    d.appendChild(pgCo("cui", "Cada hora de partida arranca TODO el programa otra vez. Por eso cada programa lleva una sola partida y las demás van en OFF."));
+    bd.appendChild(d);
+    var e = pgCard("Palabras del visor, en castellano");
+    var t2 = el("table"); t2.innerHTML = "<tr><th>Visor</th><th>Significa</th></tr><tr><td>Start Times</td><td>Horas de partida</td></tr><tr><td>Run Times</td><td>Cuánto riega cada estación (sector)</td></tr><tr><td>Water Days</td><td>Días de riego</td></tr><tr><td>Seasonal Adjustment</td><td>Ajuste de todas las horas a la vez</td></tr><tr><td>1A, 2A, 3A, 4A</td><td>Partidas 1 a 4 del Programa A (o estaciones 1 a 4, según la pantalla)</td></tr><tr><td>MO TU WE TH FR SA SU</td><td>lunes a domingo</td></tr><tr><td>OFF</td><td>apagado</td></tr>";
+    e.appendChild(t2); bd.appendChild(e);
+  }
+  function pgPanel(bd){
+    var a = pgCard("Cómo se recorre el programador");
+    a.appendChild(el("p", "sub", "El Eco-Logic no tiene un dial: una flecha en el visor señala la función activa y el botón Mode la va moviendo. Pruébalo aquí."));
+    var f = PG_FUN[PG.mode % PG_FUN.length], lst = el("div"); lst.style.cssText = "display:grid;gap:2px;font-size:15px";
+    PG_FUN.forEach(function(x, i){ var p = el("div", null, (i === PG.mode ? "▶ " : "   ") + x[1]); p.style.cssText = "white-space:pre;font-family:ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:6px;" + (i === PG.mode ? "background:var(--accent);color:#fff;font-weight:800" : "color:var(--muted)"); lst.appendChild(p); });
+    a.appendChild(lst);
+    a.appendChild(pgLcd(f[3]));
+    a.appendChild(el("p", "sub", f[2]));
+    var bt = el("button", "primary", "Pulsar Mode"); bt.type = "button"; bt.onclick = function(){ PG.mode = (PG.mode + 1) % PG_FUN.length; pgPintar(); }; a.appendChild(bt);
+    bd.appendChild(a);
+    var b = pgCard("Los botones, uno por uno");
+    var t = el("table"); t.innerHTML = "<tr><td><span class='kb'>Mode</span></td><td>Cambia de función. Para terminar, se pulsa hasta ver la hora del día.</td></tr><tr><td><span class='kb'>A / B / C</span></td><td>Botón de programa: elige la receta que estás editando.</td></tr><tr><td><span class='kb'>►</span></td><td>Avanza al siguiente dato: otra partida, otra estación, otro día.</td></tr><tr><td><span class='kb'>◄</span></td><td>Vuelve al dato anterior.</td></tr><tr><td><span class='kb'>+</span></td><td>Sube el valor. En Water Days enciende el día.</td></tr><tr><td><span class='kb'>−</span></td><td>Baja el valor. En Water Days apaga el día.</td></tr>";
+    b.appendChild(t);
+    b.appendChild(pgCo("tip", "En el visor parpadea el dato que estás cambiando. Si no parpadea nada, estás en otra función: pulsa Mode hasta llegar a la correcta."));
+    b.appendChild(pgCo("rec", "Los nombres exactos de las teclas pueden variar según el modelo. Si en tu equipo se ven distintas, avisa con «Tengo un problema o una idea»."));
+    bd.appendChild(b);
+    var c = pgCard("Lectura del visor");
+    c.appendChild(pgLcd("▶ Start Times        A\n  1A   10:30 AM"));
+    c.appendChild(el("p", "sub", "Aquí: función Start Times (flecha), programa A, partida 1 con hora 10:30 de la mañana. Si el equipo está en 12 horas, revisa siempre AM y PM: una partida a las 10:30 PM riega de noche."));
+    c.appendChild(pgCo("tip", "Al poner la hora, elige el formato 24 horas: así desaparece el riesgo de confundir AM con PM."));
+    bd.appendChild(c);
+  }
+  function pgProgramar(bd){
+    var c = pgCard("1 · Calcula antes de tocar el programador");
+    c.appendChild(el("p", "sub", "Pon la hora de partida y las horas por sector. Abajo ves el horario de cada sector y lo que vas a ingresar."));
+    var fl = el("div", "field"); fl.appendChild(el("label", null, "Hora de partida")); var ti = el("input"); ti.type = "time"; ti.value = PG.ini; fl.appendChild(ti);
+    var fh = el("div", "field"); fh.appendChild(el("label", null, "Horas por sector (máximo 4)")); var hi = el("input"); hi.type = "number"; hi.step = "0.5"; hi.min = "0"; hi.max = "4"; hi.inputMode = "decimal"; hi.value = String(PG.h); hi.style.cssText = "width:100%;min-height:52px;font-size:18px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg)"; fh.appendChild(hi);
+    c.appendChild(fl); c.appendChild(fh);
+    var pr = el("div"); pr.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px";
+    [["Viernes · Programa A", "10:30", 4], ["Domingo · Programa B", "09:00", 3.5]].forEach(function(x){ var b = el("button", "small", x[0]); b.type = "button"; b.onclick = function(){ PG.ini = x[1]; PG.h = x[2]; pgPintar(); }; pr.appendChild(b); });
+    c.appendChild(pr);
+    var res = el("div"); res.style.cssText = "display:grid;gap:8px"; c.appendChild(res);
+    function actual(){
+      PG.ini = ti.value || PG.ini; PG.h = Number(hi.value) || 0; res.textContent = ""; var r = pgCalc();
+      res.appendChild(pgSvg(pgLinea(pgIniMin(), Math.min(PG.h, 4), 4)));
+      r.filas.forEach(function(x){ res.appendChild(el("p", "sub", x[0] + ": " + x[1])); });
+      res.appendChild(el("p", "sub", "Total: " + pgHM(r.tot) + " h · termina " + r.fin));
+      res.appendChild(pgLcd("Start Times: 1A = " + PG.ini + "   (2A, 3A, 4A = OFF)\nRun Times:   1A a 4A = " + pgHM(Math.min(PG.h, 4)) + "   (5 y 6 = 0:00)"));
+      if (PG.h > 4) res.appendChild(pgCo("cui", "El programador acepta como máximo 4 horas por estación."));
+    }
+    ti.oninput = actual; hi.oninput = actual; actual(); bd.appendChild(c);
+    bd.appendChild(pgPaso(2, "Hora y fecha del programador", "Si el reloj está corrido, todo el riego parte corrido. Compáralo con tu teléfono.",
+      [["Mode", ">", "Current Time/Day"], ["+", "−", ">", "►"]],
+      "▶ Current Time/Day\n  año → mes → día → 24 h → hora → minutos",
+      [["rec", "Se ajusta en este orden: año, mes, día, formato (AM, PM o 24 horas), hora y minutos. Con ► pasas al siguiente dato."], ["tip", "Elige 24 horas."]]));
+    bd.appendChild(pgPaso(3, "Hora de partida: una sola por programa", "Programa A: 10:30. Las partidas 2, 3 y 4 se apagan.",
+      [["Mode", ">", "Start Times"], ["A", ">", "+ / −", ">", "10:30"], ["►", ">", "2A", ">", "+ / − hasta 12:00 AM", ">", "una más: OFF"]],
+      "▶ Start Times        A\n  1A   10:30\n  2A   OFF   3A   OFF   4A   OFF",
+      [["cui", "Para apagar una partida: baja con − hasta 12:00 AM y una pulsación más llega a OFF. Repite en 3A y 4A."], ["rec", "Haz lo mismo en el Programa B (partida 1 = 09:00) y deja el Programa C con las cuatro partidas en OFF."]]));
+    bd.appendChild(pgPaso(4, "Cuánto riega cada sector", "Mismo tiempo en las cuatro estaciones: A = 4:00, B = 3:30.",
+      [["Mode", ">", "Run Times"], ["A", ">", "+ / −", ">", "4:00"], ["►", ">", "estación 2", ">", "4:00"]],
+      "▶ Run Times          A\n  1A 4:00   2A 4:00   3A 4:00   4A 4:00\n  5A 0:00   6A 0:00",
+      [["cui", "Una estación en 0:00 no riega. Las estaciones 5 y 6 quedan en 0:00 en los tres programas: el limón se riega a mano (pestaña Limón)."], ["rec", "El programador permite de 1 minuto a 4 horas por estación."]]));
+    bd.appendChild(pgPaso(5, "Días de riego", "Programa A: solo viernes. Programa B: solo domingo.",
+      [["Mode", ">", "Water Days"], ["A", ">", "►", ">", "día", ">", "+ enciende / − apaga"]],
+      "▶ Water Days         A\n  MO TU WE TH [FR] SA SU\n  ODD  EVEN  INT  (apagados)",
+      [["rec", "Con ► recorres los días. En cada uno, + lo enciende y − lo apaga. En el Programa B queda solo SU."], ["tip", "Si quedara encendido ODD, EVEN o INT, el programa riega por otra regla. Déjalos apagados."]]));
+    bd.appendChild(pgPaso(6, "Ajuste estacional", "Sube o baja todas las horas a la vez. Se deja en 100 %.",
+      [["Mode", ">", "Seasonal Adjustment"], ["+ / −", ">", "100 %"]], "▶ Seasonal Adjustment\n  100 %",
+      [["cui", "Si queda en 50 %, todo riega la mitad aunque las horas estén bien cargadas."]]));
+    bd.appendChild(pgPaso(7, "Dejarlo en automático", "El riego solo ocurre en la pantalla normal.",
+      [["Mode", ">", "Mode", ">", "…", ">", "hora del día"]], "  6:25 PM     (automático)",
+      [["cui", "Si el visor muestra System Off, no riega nada. Pulsa Mode una vez para volver."]]));
+  }
+  function pgLimon(bd){
+    var a = pgCard("Dónde está el paso manual");
+    a.appendChild(pgSvg('<svg viewBox="0 0 360 200" role="img" aria-label="Plano del galpón visto desde arriba con la matriz de limones atrás a la derecha">'
+      + '<rect x="70" y="30" width="220" height="120" rx="6" style="fill:var(--surface-2);stroke:var(--fg);stroke-width:2"/>'
+      + '<text x="180" y="95" font-size="14" font-weight="700" text-anchor="middle" style="fill:var(--fg)">GALPÓN</text>'
+      + '<rect x="150" y="146" width="60" height="8" style="fill:#2f7fd1"/><text x="180" y="176" font-size="12" font-weight="700" text-anchor="middle" style="fill:#2f7fd1">FRENTE (tú miras desde aquí)</text>'
+      + '<circle cx="306" cy="42" r="14" style="fill:#c0392b"/><text x="306" y="47" font-size="14" font-weight="800" text-anchor="middle" style="fill:#fff">M</text>'
+      + '<text x="300" y="72" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--fg)">Matriz de limones</text><text x="300" y="86" font-size="11" text-anchor="end" style="fill:var(--fg)">(paso manual)</text>'
+      + '<path d="M180 190 L180 160" style="stroke:#2f7fd1;stroke-width:3"/><path d="M174 168l6-10 6 10z" style="fill:#2f7fd1"/></svg>'));
+    a.appendChild(el("p", "sub", "Mirando el galpón de frente, la matriz está en el costado derecho trasero. En el plano es la M roja."));
+    bd.appendChild(a);
+    bd.appendChild(pgPaso(1, "Abrir el paso manual de la matriz", "Sin este paso, la estación 6 corre pero no sale agua a los limones.", null, null, [["cui", "Primero la matriz y recién después el programador."]]));
+    bd.appendChild(pgPaso(2, "Regar con la estación 6", "El limón es el sector 6 del programador. Se riega a mano y el programador corta solo al terminar el tiempo.",
+      [["Riego manual de una estación", ">", "estación 6", ">", "tiempo (ej. 1:30)"]], "Estación 6 · 1:30", [["cui", "Por verificar en tu equipo: qué botón activa el riego manual de una sola estación. El manual del Eco-Logic solo confirma con certeza el manual de todas las estaciones (mantener pulsado el botón manual unos 3 segundos)."]]));
+    bd.appendChild(pgPaso(3, "Supervisar y cerrar", "Si el riego lleva fertirriego, no se deja sin vigilancia. Al terminar, se cierra el paso manual de la matriz.", null, null, [["rec", "Por confirmar con Diego: si el paso manual se cierra siempre al terminar."]]));
+    bd.appendChild(pgCo("cui", "La estación 6 va en 0:00 en los tres programas. Si tuviera tiempo, correría sola con el paso cerrado y el limón no se regaría."));
+  }
+  var PG_QUIZ = [
+    ["Dejas 4 partidas activas en el Programa A (4 h por sector, 4 sectores). ¿Cuántas horas riega el viernes?", ["16 horas", "64 horas", "4 horas"], 1, "Cada partida arranca el programa completo: 4 ciclos × 16 h = 64 h."],
+    ["Quieres que el Programa C no haga nada. ¿Qué dejas?", ["Las cuatro partidas en OFF", "Una sola partida a las 12:00 AM", "Solo el día de hoy encendido"], 0, "Sin hora de partida activa, un programa no arranca."],
+    ["Vas a regar los limones. ¿Qué haces primero?", ["Poner la estación 6 en el Programa A", "Abrir el paso manual de la matriz de limones", "Subir el Seasonal Adjustment a 150 %"], 1, "Sin abrir el paso manual, la estación 6 corre sin llevar agua a los limones."]
+  ];
+  function pgRevisar(bd){
+    var a = pgCard("Revisión final");
+    ["Hora y fecha correctas, en formato 24 h", "Una sola partida activa por programa", "Horas cargadas en las 4 estaciones del nogal", "Estaciones 5 y 6 en 0:00", "Días correctos: A = FR, B = SU", "Seasonal Adjustment en 100 %", "Pantalla en hora del día (no en System Off)", "Paso manual de la matriz de limones en la posición correcta", "Registrado en «Riego»"].forEach(function(t, i){
+      var lb = el("label"); lb.style.cssText = "display:flex;gap:10px;align-items:center;cursor:pointer;min-height:40px"; var cb = el("input"); cb.type = "checkbox"; cb.style.cssText = "width:24px;height:24px;flex:none"; cb.checked = !!PG.hechos["r" + i]; cb.onchange = function(){ PG.hechos["r" + i] = cb.checked; };
+      lb.appendChild(cb); lb.appendChild(el("span", "sub", t)); a.appendChild(lb);
+    });
+    bd.appendChild(a);
+    var q = pgCard("Practica: ¿lo entendiste?");
+    PG_QUIZ.forEach(function(it, qi){
+      var box = el("div"); box.style.cssText = "display:grid;gap:6px;padding:6px 0;border-top:1px solid var(--line)"; box.appendChild(el("p", "sub", (qi + 1) + ". " + it[0]));
+      it[1].forEach(function(o, oi){
+        var b = el("button", "opt", o); b.type = "button"; var r = PG.resp[qi];
+        if (r !== undefined){ if (oi === it[2]) b.className = "opt ok"; else if (oi === r) b.className = "opt mal"; }
+        b.onclick = function(){ PG.resp[qi] = oi; pgPintar(); }; box.appendChild(b);
+      });
+      if (PG.resp[qi] !== undefined) box.appendChild(pgCo(PG.resp[qi] === it[2] ? "tip" : "cui", (PG.resp[qi] === it[2] ? "Correcto. " : "Todavía no. ") + it[3]));
+      q.appendChild(box);
+    });
+    bd.appendChild(q);
+    var f = pgCard("Si algo falla");
+    var t = el("table"); t.innerHTML = "<tr><th>Síntoma</th><th>Qué revisar</th></tr><tr><td>No parte el riego</td><td>AM y PM de la hora y de la partida; que la partida no esté en OFF; que no esté en System Off; la corriente.</td></tr><tr><td>Riega varias veces o no termina</td><td>Hay más de una partida activa: deja una sola.</td></tr><tr><td>El visor parpadea la hora</td><td>Hubo corte de luz largo: vuelve a poner hora y fecha y revisa la pila.</td></tr><tr><td>ERR con un número</td><td>Cortocircuito o solenoide malo en esa estación. Pulsa cualquier botón para borrar el aviso y avisa a Diego.</td></tr><tr><td>Limón sin agua</td><td>El paso manual de la matriz está cerrado.</td></tr>";
+    f.appendChild(t); f.appendChild(el("p", "note", "Fuente: manual del Eco-Logic 4/6 (Hunter). Revisa el manual de tu equipo si el visor muestra otra cosa."));
+    bd.appendChild(f);
   }
   function pgPintar(){
-    var sh = $("pgrSheet"), bd = $("pgrBody"); bd.textContent = "";
-    var tb = el("div"); tb.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px";
-    PG_TABS.forEach(function(t){ var b = el("button", t[0] === PG.tab ? "primary" : null, t[1]); b.type = "button"; b.style.minHeight = "44px"; b.setAttribute("aria-pressed", t[0] === PG.tab ? "true" : "false"); b.onclick = function(){ PG.tab = t[0]; pgPintar(); }; tb.appendChild(b); });
+    pgCss(); var sh = $("pgrSheet"), bd = $("pgrBody"); bd.textContent = ""; bd.classList.add("pgx");
+    var tb = el("div"); tb.style.cssText = "display:grid;grid-template-columns:repeat(5,1fr);gap:4px";
+    PG_TABS.forEach(function(t, i){ var b = el("button", t[0] === PG.tab ? "primary" : null, (i + 1) + " " + t[1]); b.type = "button"; b.style.cssText = "min-height:44px;padding:4px 2px;font-size:13px"; b.setAttribute("aria-pressed", t[0] === PG.tab ? "true" : "false"); b.onclick = function(){ PG.tab = t[0]; pgPintar(); sh.querySelector(".sbody").scrollTop = 0; }; tb.appendChild(b); });
     bd.appendChild(tb);
-    if (PG.tab === "prog"){
-      var c = el("div", "asg"); c.appendChild(el("b", null, "Calculadora de horarios por sector"));
-      var fl = el("div", "field"); fl.appendChild(el("label", null, "Hora de partida (Start Times)")); var ti = el("input"); ti.type = "time"; ti.value = PG.ini; fl.appendChild(ti);
-      var fh = el("div", "field"); fh.appendChild(el("label", null, "Horas por estación (Run Times)")); var hi = el("input"); hi.type = "number"; hi.step = "0.5"; hi.min = "0"; hi.max = "4"; hi.inputMode = "decimal"; hi.value = String(PG.h); fh.appendChild(hi);
-      c.appendChild(fl); c.appendChild(fh);
-      var pr = el("div"); pr.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px";
-      [["Viernes · Programa A", "10:30", 4], ["Domingo · Programa B", "09:00", 3.5]].forEach(function(x){ var b = el("button", "small", x[0]); b.type = "button"; b.onclick = function(){ PG.ini = x[1]; PG.h = x[2]; pgPintar(); }; pr.appendChild(b); });
-      c.appendChild(pr);
-      var res = el("div"); c.appendChild(res);
-      function actual(){
-        PG.ini = ti.value || PG.ini; PG.h = Number(hi.value) || 0; res.textContent = ""; var r = pgCalc();
-        r.filas.forEach(function(f){ res.appendChild(el("p", "sub", f[0] + ": " + f[1])); });
-        res.appendChild(el("p", "sub", "Total: " + r.tot + " h · termina " + r.fin));
-        if (PG.h > 4) res.appendChild(el("p", "note warn", "El programador acepta como máximo 4 h por estación."));
-      }
-      ti.oninput = actual; hi.oninput = actual; actual();
-      bd.appendChild(c);
-    }
-    var pasos = PG_PASOS[PG.tab];
-    pasos.forEach(function(p, i){
-      var k = PG.tab + i, card = el("div", "asg"); var lb = el("label"); lb.style.cssText = "display:flex;gap:10px;align-items:flex-start;cursor:pointer";
-      var cb = el("input"); cb.type = "checkbox"; cb.checked = !!PG.hechos[k]; cb.style.cssText = "flex:none;width:26px;height:26px;margin-top:2px"; cb.onchange = function(){ PG.hechos[k] = cb.checked; card.style.opacity = cb.checked ? ".6" : "1"; };
-      var tx = el("div"); tx.appendChild(el("b", null, (PG.tab === "rev" ? "" : (i + 1) + ". ") + p[0])); if (p[1]) tx.appendChild(el("p", "sub", p[1]));
-      lb.appendChild(cb); lb.appendChild(tx); card.appendChild(lb); card.style.opacity = PG.hechos[k] ? ".6" : "1"; bd.appendChild(card);
-    });
-    if (PG.tab === "prog") bd.appendChild(el("p", "note", "Los nombres de los botones y del dial están por verificar contra el manual del Eco-Logic. Si el visor muestra otra cosa, avisa con «Tengo un problema o una idea»."));
-    sh.scrollTop = 0;
+    ({ ent: pgEntender, pan: pgPanel, prog: pgProgramar, lim: pgLimon, rev: pgRevisar })[PG.tab](bd);
   }
   function abrirProgramador(tab){
     if (!$("pgrSheet")){

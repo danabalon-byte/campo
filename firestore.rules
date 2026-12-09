@@ -11,6 +11,56 @@ service cloud.firestore {
     function isAdmin() { return isOwner() || (signed() && hasRoles() && mail() in rolesDoc().get('admins', [])); }
     function isMember() { return isAdmin() || (signed() && hasRoles() && mail() in rolesDoc().get('members', [])); }
 
+    // Practicantes: rol aparte, sin los permisos de «members». Alta: colección «practicantes», documento = correo en minúsculas (solo el dueño).
+    function isPract() { return signed() && exists(/databases/$(database)/documents/practicantes/$(mail())) && get(/databases/$(database)/documents/practicantes/$(mail())).data.get('activo', true) == true; }
+    function esPropio(uid) { return isPract() && request.auth.uid == uid; }
+    match /practicantes/{id} { allow read: if isOwner() || (signed() && mail() == id); allow write: if isOwner(); }
+    match /config/perimetro { allow read: if isPract(); }
+    match /asistencia/{uid}/dias/{dia} {
+      allow read: if esPropio(uid);
+      // Un día ya aprobado no se puede volver a escribir desde la cuenta en práctica.
+      allow create, update: if esPropio(uid) && request.resource.data.fecha == dia
+        && (!exists(/databases/$(database)/documents/practica/$(uid)/visados/$(dia))
+            || get(/databases/$(database)/documents/practica/$(uid)/visados/$(dia)).data.estado != 'visado');
+    }
+    match /equipo/{uid} { allow read, create, update: if esPropio(uid); }
+    match /cuarteles/{d} { allow read: if isPract(); }
+    match /productos/{d} { allow read: if isPract(); }   // v86b: nombre y carencia para los avisos «No entrar» / «No cosechar»
+    match /aplicaciones/{d} { allow read: if isPract(); }
+    match /practica/{uid} {
+      allow read: if isAdmin() || esPropio(uid);
+      allow create, update: if esPropio(uid) && request.resource.data.keys().hasOnly(['nombre', 'email', 'ts']) && request.resource.data.email.lower() == mail();   // v86b: tolera mayúsculas en el correo enviado por la app
+      allow delete: if isOwner();
+      match /ajustes/{d} { allow read: if isAdmin() || esPropio(uid); allow write: if isAdmin(); }
+      match /visados/{d} { allow read: if isAdmin() || esPropio(uid); allow write: if isAdmin(); }
+      match /tareas/{d} {
+        allow read: if isAdmin() || esPropio(uid);
+        allow write: if isAdmin();
+        allow create: if esPropio(uid) && request.resource.data.propia == true;
+        allow update: if esPropio(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'hechaTs']);
+        allow delete: if esPropio(uid) && resource.data.propia == true;
+      }
+      match /fichas/{d} {
+        allow read: if isAdmin() || esPropio(uid);
+        allow write: if isAdmin();
+        allow create: if esPropio(uid) && request.resource.data.estado in ['borrador', 'enviada']
+          && !request.resource.data.keys().hasAny(['respuesta', 'obs', 'revPor', 'revTs']);
+        allow update: if esPropio(uid) && resource.data.estado != 'aprobada' && request.resource.data.estado in ['borrador', 'enviada']
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['respuesta', 'obs', 'revPor', 'revTs']);
+        allow delete: if esPropio(uid) && resource.data.estado == 'borrador';
+      }
+      match /fotos/{d} {
+        allow read: if isAdmin() || esPropio(uid);
+        allow create: if esPropio(uid) && request.resource.data.data.size() < 400000;
+        allow delete: if isOwner();   // v86b: una foto guardada ya no la borra quien la subió
+      }
+      match /solicitudes/{d} {
+        allow read: if isAdmin() || esPropio(uid);
+        allow create: if esPropio(uid) && request.resource.data.estado == 'pendiente';
+        allow update, delete: if isAdmin();
+      }
+    }
+
     // Visibilidad por usuario (secciones de la barra de abajo). Documento = correo en minúsculas.
     // visib: lo configura solo el dueño (v = visible, l = secciones que la persona puede cambiar). visibUsr: la elección de la persona, solo en las secciones con l abierto.
     function visL(id) { return exists(/databases/$(database)/documents/visib/$(id)) ? get(/databases/$(database)/documents/visib/$(id)).data.get('l', {}).keys() : []; }

@@ -215,6 +215,29 @@ details summary{cursor:pointer; font-weight:700; min-height:44px; display:flex; 
 .rgs-day b{display:block; font-size:14px; color:var(--fg)}
 .rgs-day.on{background:var(--water-bg); border-color:var(--water)}
 .rgs-day.on b{color:var(--water)}
+.hc-seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:4px 0 12px}
+.hc-seg button{min-height:44px; padding:6px 10px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--fg); font-size:16px; font-weight:700}
+.hc-seg button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
+.hc-g{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px}
+.hc-h{font-size:12px; color:var(--muted); text-align:center; padding:2px 0}
+.hc-x{aspect-ratio:1; min-height:40px; min-width:0; padding:0; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:14px; font-weight:500; line-height:1.1; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px}
+.hc-x small{font-size:10px; font-weight:500}
+.hc-x.w{background:var(--pn-gr,#15803D); color:var(--on-accent); font-weight:700}
+.hc-x.o{background:color-mix(in srgb,var(--pn-gr,#15803D) 18%,var(--surface)); border:1.5px dashed var(--pn-gr,#15803D); color:var(--fg)}
+.hc-x.a{background:var(--alert); color:var(--on-alert,#fff); font-weight:700}
+.hc-x.n{background:var(--surface-2); color:var(--fg); border:1px dashed var(--line)}
+.hc-x.f{color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.hc-x.sel{outline:3px solid var(--focus); outline-offset:1px}
+.hc-x i{position:absolute; top:2px; right:2px; width:9px; height:9px; border-radius:50%; background:var(--lemon); box-shadow:0 0 0 2px var(--surface)}
+.hc-lg{display:flex; flex-wrap:wrap; gap:4px 14px; margin:12px 0 0; font-size:13px; color:var(--muted)}
+.hc-lg span{display:inline-flex; align-items:center; gap:6px}
+.hc-lg b{width:12px; height:12px; border-radius:4px; display:inline-block; box-sizing:border-box}
+.hc-det{border-top:1px solid var(--line); margin-top:12px; padding-top:12px; display:grid; gap:6px; justify-items:start}
+.hc-det .t{font-weight:700}
+.hc-wk{border:1px solid var(--line); border-radius:14px; padding:10px; margin-top:10px}
+.hc-wk .top{display:flex; justify-content:space-between; gap:8px; align-items:baseline; margin-bottom:8px; font-size:14px}
+.hc-wk .top span{color:var(--muted)}
+.hc-wk .hc-x{aspect-ratio:auto; min-height:48px; padding:4px 0}
 .rgs-tw{overflow-x:auto}
 .rgs-t{width:100%; border-collapse:collapse; font-size:14px}
 .rgs-t th{text-align:right; color:var(--muted); font-weight:600; padding:4px}
@@ -2713,7 +2736,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["Autorizar feriados", "En «Terceros y jornadas», cuando alguien registra un día feriado aparece «Feriados por autorizar» con los botones «Autorizar» y «No autorizar». Lo que tú registres en un feriado queda autorizado de una vez.", 12, "owner"],
     ["Personal", "En «Inicio», el módulo «Personal» sirve para indicar quién trabaja cada día, con qué jornada y qué función cumple.", 2, "manager"],
     ["Horarios del equipo", "En «Inicio», el módulo «Horarios del equipo» muestra quién está en el campo y a qué hora entra y sale cada persona. Solo lo ves tú.", 2, "owner"],
-    ["Mis horarios", "En «Inicio» o en «Personal», «Mis horarios» muestra tus días trabajados de cada semana con las horas de entrada y salida, y el total. También ves los días de la persona en práctica, solo para leer. Si una hora está mal, toca «Solicitar corrección» (o «Solicitar registro» en un día sin registro): eliges las horas y el motivo, se envía a Diego y el registro cambia cuando él la aprueba.", 87, "manager"],
+    ["Mis horarios", "En «Inicio» o en «Personal», «Mis horarios» muestra tus días trabajados en un calendario (verde = trabajado, gris = sin registro, rojo = sin salida) o en tarjetas por semana, con los últimos 3 meses. Toca un día para ver sus horas. También ves los días de la persona en práctica, solo para leer. Si una hora está mal, toca «Solicitar corrección» (o «Solicitar registro» en un día sin registro): eliges las horas y el motivo, se envía a Diego y el registro cambia cuando él la aprueba.", 87, "manager"],
     ["Permiso para corregir horarios", "En «Visibilidad por usuario», dentro de «Permisos de función», activas «Corregir y agregar horarios» a la encargada. Apagado (lo normal), ella solo puede solicitar correcciones y registros, que apruebas desde «Horarios del equipo». Encendido, sus botones pasan a «Corregir» y «Agregar» y se guardan directo, sin tu aprobación.", 87, "owner"],
     ["Letra grande para el sol", "En «Ajustes» (el último botón de la barra de abajo; si tu barra no se desliza, al final de «Inicio») está el botón «Letra grande y más contraste (para el sol)» agranda las letras y oscurece los colores para leer mejor al aire libre. Se guarda en tu teléfono.", 2, ""],
     ["Centro de parámetros", "Es una sección reservada para ti. Enciéndela en «Ajustes» → «Centro de parámetros». Luego tira de la barra «Agr. Borderío», arriba, hacia la derecha: la ramita se convierte en un engranaje y, al soltar, se abre un panel con lo que conviene revisar y actualizar, ordenado por tema (asesor, riego, cosecha, acumulador y plantación). Cada dato muestra su valor y de cuándo es; los que dependen del asesor llevan «A revisar» o «Validado» y los marcas tocando la etiqueta. Ahí anotas la estimación de cosecha del asesor y sus preguntas pendientes. Para cerrarlo, tira otra vez de la barra o toca la X. Si ya bajaste en la pantalla, aparece un engranaje en el cabezal. En «Ajustes» también está «Abrir parámetros».", 59, "owner"],
@@ -2772,7 +2795,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
-    { v: 87, f: "2026-12-09", t: "Mis horarios", d: "La encargada ve sus días trabajados (y los de la persona en práctica, solo lectura) en «Mis horarios». Para corregir una hora o registrar un día sin registro usa «Solicitar corrección» o «Solicitar registro»; Diego lo aprueba. Diego puede activarle «Corregir y agregar horarios» en «Visibilidad por usuario» para que lo haga directo.", g: "Mis horarios" },
+    { v: 87, f: "2026-12-09", t: "Mis horarios", d: "La encargada ve sus días trabajados (y los de la persona en práctica, solo lectura) en «Mis horarios», como calendario o como tarjetas por semana. Para corregir una hora o registrar un día sin registro usa «Solicitar corrección» o «Solicitar registro»; Diego lo aprueba. Diego puede activarle «Corregir y agregar horarios» en «Visibilidad por usuario» para que lo haga directo.", g: "Mis horarios" },
     { v: 86, f: "2026-12-04", t: "Práctica profesional", d: "Quien está en práctica entra con su propia vista (Inicio, Tareas, Cuaderno, Horas y Guía). La encargada y el dueño ven en «Inicio» (celular o computador) y «Personal» la tarjeta «Mi practicante»: asignar tareas, aprobar horas, revisar fichas y descargar la carpeta de práctica." },
     { v: 85, f: "2026-11-26", t: "Evapotranspiración en el Panel", d: "Dos tarjetas nuevas en «Panel»: «Semana actual» (ET0 medida y proyectada día por día, frente a la proyección inicial del lunes y su historial, cruzada con el riego de los nogales con aviso de déficit o exceso) y «Semana anterior» (ET0 medida, temperatura y riego de esa semana). Se alimentan solas cada día desde la Action.", g: "Evapotranspiración en el Panel" },
     { v: 84, f: "2026-11-20", t: "Cuentas y pagos de luz", d: "En «Medidores» → «Tablero eléctrico» (solo dueño) hay una sección desplegable «Cuentas y pagos de luz»: los kWh y el total de cada cuenta de CGE y los pagos realizados, con el total pagado en los últimos 12 meses. Toca una cuenta o un pago para corregirlo, o usa «Registrar un pago».", g: "Cuentas y pagos de luz" },
@@ -10989,11 +11012,13 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
      «Solicitar corrección» y «Solicitar registro» van a Diego (colección correcciones, como cualquier corrección que no es del dueño).
      «Corregir» y «Agregar» directo solo aparecen si Diego activa «Corregir y agregar horarios» en Visibilidad por usuario (horDirecto). */
   function esPracticanteHor(p){ var k = p.nombre.toLowerCase(); return (S.personal || []).some(function(x){ return x.funcion === "Practicante" && String(x.nombre || "").trim().toLowerCase() === k; }); }
+  function hcDow(f){ return (new Date(f + "T12:00:00Z").getUTCDay() + 6) % 7; }
+  function hcYm(y, m){ return y + "-" + (m < 10 ? "0" : "") + m; }
   function buildHorariosEnc(){
     var f = document.createDocumentFragment(), hd0 = ph("horarios");
     var h2 = hd0.querySelector("h2"), p2 = hd0.querySelectorAll("p")[0]; if (h2) h2.textContent = "Mis horarios"; if (p2) p2.textContent = "Tus días trabajados y solicitudes";
     f.appendChild(hd0);
-    var now = Date.now(), hy = fecha(), ws0 = weekStart(hy), directo = horDirecto();
+    var now = Date.now(), hy = fecha(), ws0 = weekStart(hy), directo = horDirecto(), lim = addDays(hy, -89);
     var ps = personasHor().filter(function(p){ return p.uid === S.uid || esPracticanteHor(p); });
     var yo = ps.filter(function(p){ return p.uid === S.uid; })[0];
     if (!yo){ yo = { nombre: S.nombre, uid: S.uid, dias: {} }; (S.dias || []).forEach(function(d){ yo.dias[d.fecha] = (d.tramos || []).slice(); }); ps.push(yo); }
@@ -11006,41 +11031,82 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       sel.onchange = function(){ S.horP = sel.value; render(); };
       fld.appendChild(lb); fld.appendChild(sel); c2.appendChild(fld);
     }
-    var ws = S.horWs && S.horWs <= ws0 ? S.horWs : ws0, we = addDays(ws, 6);
-    var nav = el("div", "mes"), pv = el("button", null, "‹"), nx = el("button", null, "›");
-    pv.setAttribute("aria-label", "Semana anterior"); nx.setAttribute("aria-label", "Semana siguiente");
-    pv.onclick = function(){ S.horWs = addDays(ws, -7); render(); };
-    nx.disabled = ws >= ws0; nx.onclick = function(){ var n = addDays(ws, 7); S.horWs = n >= ws0 ? ws0 : n; render(); };
-    nav.appendChild(pv); nav.appendChild(el("b", null, rangoSem(ws, we))); nav.appendChild(nx); c2.appendChild(nav);
-    var P = ps.filter(function(p){ return p.nombre.toLowerCase() === S.horP; })[0], propio = P === yo, rows = el("div", "rows"), tot = 0, nd = 0, nCorr = 0;
-    for (var k = 0; k < 7; k++){
-      var fd = addDays(ws, k), tr = P.dias[fd] || [], r = el("div", "row"); r.appendChild(el("span", "l", dia(fd)));
-      var m = mins(tr, fd === hy ? now : null), abierto = tr.some(function(t){ return !t.salida; });
-      var txt = tr.length ? tr.map(function(t){ return hora(t.entrada) + "–" + (t.salida ? hora(t.salida) : "…"); }).join("  ") + " · " + dur(m) + (abierto && fd !== hy ? " · sin salida" : "") : "Sin registro";
-      var rr = el("span", "r", txt); rr.style.textAlign = "right"; if (!tr.length) rr.style.color = "var(--muted)";
-      if (tr.length){ nd++; tot += m; } if (abierto && fd !== hy) nCorr++;
-      if (propio && P.uid && fd <= hy){
-        var acc2 = el("span", "acc"); acc2.appendChild(rr);
-        var enviada = S.corr.some(function(c){ return c.uid === P.uid && c.fecha === fd && c.estado === "pendiente"; });
-        if (enviada) acc2.appendChild(el("span", "chip idle", "Solicitud enviada"));
-        else {
-          var etq = directo ? (abierto && fd !== hy ? "Corregir salida" : tr.length ? "Corregir" : "Agregar") : (tr.length ? "Solicitar corrección" : "Solicitar registro");
-          var bc = el("button", "small link2", etq); bc.type = "button"; bc.setAttribute("aria-label", etq + " del " + dia(fd));
-          (function(fd2){ bc.onclick = function(){ abrirCorreccion(P.uid, P.nombre, fd2); }; })(fd); acc2.appendChild(bc);
-        }
-        r.appendChild(acc2);
-      } else r.appendChild(rr);
-      rows.appendChild(r);
+    var P = ps.filter(function(p){ return p.nombre.toLowerCase() === S.horP; })[0], propio = P === yo;
+    var vista = S.horVista === "sem" ? "sem" : "cal";
+    var seg = el("div", "hc-seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Vista");
+    [["cal", "Calendario"], ["sem", "Semanas"]].forEach(function(o){ var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("aria-pressed", vista === o[0] ? "true" : "false"); b.onclick = function(){ S.horVista = o[0]; render(); }; seg.appendChild(b); });
+    c2.appendChild(seg);
+    if (!S.horSel || S.horSel > hy || S.horSel < lim) S.horSel = hy;
+    function estadoDia(fd){
+      var tr = P.dias[fd] || [], ab = tr.some(function(t){ return !t.salida; });
+      if (fd > hy || fd < lim) return { c: "f", tr: tr, ab: ab };
+      if (tr.length) return { c: ab ? (fd === hy ? "o" : "a") : "w", tr: tr, ab: ab };
+      return { c: hcDow(fd) > 4 ? "" : "n", tr: tr, ab: ab };
     }
-    c2.appendChild(rows);
-    var tt = el("div", "total"); tt.appendChild(el("span", null, nd + (nd === 1 ? " día trabajado" : " días trabajados"))); tt.appendChild(el("span", null, dur(tot))); c2.appendChild(tt);
+    function txtDia(fd, e){
+      var m = mins(e.tr, fd === hy ? now : null);
+      return e.tr.length ? e.tr.map(function(t){ return hora(t.entrada) + "–" + (t.salida ? hora(t.salida) : "…"); }).join("  ") + " · " + dur(m) + (e.ab && fd !== hy ? " · sin salida" : "") : "Sin registro";
+    }
+    function celda(fd, e, extra){
+      var b = el("button", "hc-x " + e.c + (fd === S.horSel ? " sel" : "")); b.type = "button";
+      var est = e.c === "w" ? "trabajado" : e.c === "o" ? "en curso" : e.c === "a" ? "sin salida" : e.c === "n" ? "sin registro" : e.c === "f" ? "sin datos" : "sin registro";
+      b.setAttribute("aria-label", dia(fd) + ", " + est);
+      if (extra) { b.appendChild(el("span", null, extra[0])); if (extra[1]) b.appendChild(el("small", null, extra[1])); } else b.appendChild(document.createTextNode(String(+fd.slice(8))));
+      if (propio && S.corr.some(function(c){ return c.uid === P.uid && c.fecha === fd && c.estado === "pendiente"; })) b.appendChild(el("i"));
+      if (e.c !== "f" || fd === S.horSel) b.onclick = function(){ S.horSel = fd; render(); }; else b.disabled = true;
+      return b;
+    }
+    if (vista === "cal"){
+      var ym = S.horMes && S.horMes <= hy.slice(0, 7) ? S.horMes : hy.slice(0, 7); if (ym < lim.slice(0, 7)) ym = lim.slice(0, 7);
+      var y = +ym.slice(0, 4), mo = +ym.slice(5, 7), nd = new Date(Date.UTC(y, mo, 0)).getUTCDate(), off = hcDow(ym + "-01");
+      var nav = el("div", "mes"), pv = el("button", null, "‹"), nx = el("button", null, "›");
+      pv.setAttribute("aria-label", "Mes anterior"); nx.setAttribute("aria-label", "Mes siguiente");
+      pv.disabled = ym <= lim.slice(0, 7); nx.disabled = ym >= hy.slice(0, 7);
+      pv.onclick = function(){ S.horMes = mo === 1 ? hcYm(y - 1, 12) : hcYm(y, mo - 1); render(); };
+      nx.onclick = function(){ S.horMes = mo === 12 ? hcYm(y + 1, 1) : hcYm(y, mo + 1); render(); };
+      var mn = new Intl.DateTimeFormat("es-CL", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(ym + "-15T12:00:00Z"));
+      var mb = el("b", null, mn.charAt(0).toUpperCase() + mn.slice(1)); mb.style.textTransform = "none"; nav.appendChild(pv); nav.appendChild(mb); nav.appendChild(nx); c2.appendChild(nav);
+      var g = el("div", "hc-g"); g.style.marginTop = "10px";
+      ["L", "M", "X", "J", "V", "S", "D"].forEach(function(t){ g.appendChild(el("div", "hc-h", t)); });
+      for (var q = 0; q < off; q++) g.appendChild(el("div"));
+      for (var n = 1; n <= nd; n++){ var fd = ym + "-" + (n < 10 ? "0" : "") + n; g.appendChild(celda(fd, estadoDia(fd))); }
+      c2.appendChild(g);
+    } else {
+      var nw = S.horN || 4, shown = 0;
+      for (var k = 0; k < 13 && shown < nw; k++){
+        var ws = addDays(ws0, -7 * k); if (addDays(ws, 6) < lim) break; shown++;
+        var wd = 0, wt = 0, cells = el("div", "hc-g"), DL = ["L", "M", "X", "J", "V", "S", "D"];
+        for (var d = 0; d < 7; d++){ var fx = addDays(ws, d), ex = estadoDia(fx), mm = ex.tr.length ? mins(ex.tr, fx === hy ? now : null) : 0; if (ex.tr.length && fx <= hy){ wd++; wt += mm; }
+          cells.appendChild(celda(fx, ex, [DL[d], ex.c === "f" ? "" : ex.tr.length ? (Math.round(mm / 6) / 10).toString().replace(".", ",") + " h" : "–"])); }
+        var wc = el("div", "hc-wk"), tp = el("div", "top"); tp.appendChild(el("b", null, rangoSem(ws, addDays(ws, 6)))); tp.appendChild(el("span", null, wd + (wd === 1 ? " día · " : " días · ") + dur(wt)));
+        wc.appendChild(tp); wc.appendChild(cells); c2.appendChild(wc);
+      }
+      if (shown >= nw && addDays(ws0, -7 * nw + 6) >= lim){ var mas = el("button", "small", "Ver semanas anteriores"); mas.type = "button"; mas.style.marginTop = "10px"; mas.onclick = function(){ S.horN = nw + 4; render(); }; c2.appendChild(mas); }
+    }
+    var lg = el("div", "hc-lg");
+    [["Trabajado", "background:var(--pn-gr,#15803D)"], ["En curso", "background:color-mix(in srgb,var(--pn-gr,#15803D) 18%,var(--surface));border:1.5px dashed var(--pn-gr,#15803D)"], ["Sin registro", "background:var(--surface-2);border:1px dashed var(--line)"], ["Sin salida", "background:var(--alert)"], ["Solicitud pendiente", "background:var(--lemon);border-radius:50%"]].forEach(function(l){ var sp = el("span"), bx = el("b"); bx.setAttribute("style", l[1]); sp.appendChild(bx); sp.appendChild(document.createTextNode(l[0])); lg.appendChild(sp); });
+    c2.appendChild(lg);
+    /* detalle del día elegido */
+    var fs = S.horSel, es = estadoDia(fs), det = el("div", "hc-det");
+    det.appendChild(el("div", "t", dia(fs))); det.appendChild(el("div", null, txtDia(fs, es)));
+    if (propio && P.uid && fs <= hy){
+      var enviada = S.corr.some(function(c){ return c.uid === P.uid && c.fecha === fs && c.estado === "pendiente"; });
+      if (enviada) det.appendChild(el("span", "chip idle", "Solicitud enviada"));
+      else {
+        var etq = directo ? (es.ab && fs !== hy ? "Corregir salida" : es.tr.length ? "Corregir" : "Agregar") : (es.tr.length ? "Solicitar corrección" : "Solicitar registro");
+        var bc = el("button", "small", etq); bc.type = "button"; bc.onclick = function(){ abrirCorreccion(P.uid, P.nombre, fs); }; det.appendChild(bc);
+      }
+    }
+    c2.appendChild(det);
+    var ym2 = S.horMes && vista === "cal" ? S.horMes : hy.slice(0, 7), md = 0, mt = 0;
+    Object.keys(P.dias).forEach(function(d){ if (d.slice(0, 7) === ym2 && P.dias[d].length){ md++; mt += mins(P.dias[d], d === hy ? now : null); } });
+    var mes = new Intl.DateTimeFormat("es-CL", { timeZone: "UTC", month: "long" }).format(new Date(ym2 + "-15T12:00:00Z"));
+    var tt = el("div", "total"); tt.appendChild(el("span", null, mes.charAt(0).toUpperCase() + mes.slice(1) + ": " + md + (md === 1 ? " día" : " días"))); var ttd = el("span", null, dur(mt)); ttd.style.whiteSpace = "nowrap"; tt.appendChild(ttd); c2.appendChild(tt);
+    var nCorr = 0; Object.keys(P.dias).forEach(function(d){ if (d !== hy && d >= lim && P.dias[d].some(function(t){ return !t.salida; })) nCorr++; });
     if (nCorr) c2.appendChild(el("p", "note warn", nCorr + (nCorr === 1 ? " día sin salida registrada: no cuenta horas hasta corregirlo." : " días sin salida registrada: no cuentan horas hasta corregirlos.")));
     if (propio && P.uid){ var bo = el("button", "small", directo ? "+ Agregar un día olvidado" : "+ Solicitar un día olvidado"); bo.type = "button"; bo.onclick = function(){ abrirCorreccion(P.uid, P.nombre, null); }; c2.appendChild(bo); }
     if (!propio) c2.appendChild(el("p", "note", "Solo lectura. Las horas de " + P.nombre + " se revisan y aprueban en «Mi practicante»."));
-    var ym = ws.slice(0, 7), md = 0, mt = 0;
-    Object.keys(P.dias).forEach(function(d){ if (d.slice(0, 7) === ym && P.dias[d].length){ md++; mt += mins(P.dias[d], d === hy ? now : null); } });
-    var mes = new Intl.DateTimeFormat("es-CL", { timeZone: "UTC", month: "long" }).format(new Date(ym + "-15T12:00:00Z"));
-    c2.appendChild(el("p", "note", "En " + mes + ": " + md + (md === 1 ? " día" : " días") + " · " + dur(mt) + " (según lo registrado en la app)."));
+    c2.appendChild(el("p", "note", "Según lo registrado en la app, de los últimos 3 meses."));
     if (propio && !directo) c2.appendChild(el("p", "note", "Las solicitudes las revisa Diego; el registro cambia cuando él las aprueba."));
     f.appendChild(c2);
     var mis = S.corr.filter(function(c){ return c.uid === S.uid; }).slice(0, 5);

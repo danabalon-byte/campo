@@ -2655,7 +2655,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 86;
+  var GUIA_V = 87;
   var GUIA = [
     ["Bienvenida", "Esta app sirve para anotar lo que pasa en el campo: cuándo llegas, qué trabajo hiciste, qué aplicaste y cuánto regaste. Todo se guarda solo y Diego lo ve.", 1, ""],
     ["Llegué y Me voy", "En «Inicio», al abrir la app te recibe una tarjeta con el saludo: toca «Llegué» para registrar tu llegada. Después, el encabezado de «Inicio» muestra el botón «Me voy» para cuando termines. Si sales a almorzar, usa «Me voy» y luego «Volví al campo».", 1, ""],
@@ -2713,6 +2713,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["Autorizar feriados", "En «Terceros y jornadas», cuando alguien registra un día feriado aparece «Feriados por autorizar» con los botones «Autorizar» y «No autorizar». Lo que tú registres en un feriado queda autorizado de una vez.", 12, "owner"],
     ["Personal", "En «Inicio», el módulo «Personal» sirve para indicar quién trabaja cada día, con qué jornada y qué función cumple.", 2, "manager"],
     ["Horarios del equipo", "En «Inicio», el módulo «Horarios del equipo» muestra quién está en el campo y a qué hora entra y sale cada persona. Solo lo ves tú.", 2, "owner"],
+    ["Mis horarios", "En «Inicio» o en «Personal», «Mis horarios» muestra tus días trabajados de cada semana con las horas de entrada y salida, y el total. También ves los días de la persona en práctica, solo para leer. Si una hora está mal, toca «Solicitar corrección» (o «Solicitar registro» en un día sin registro): eliges las horas y el motivo, se envía a Diego y el registro cambia cuando él la aprueba.", 87, "manager"],
+    ["Permiso para corregir horarios", "En «Visibilidad por usuario», dentro de «Permisos de función», activas «Corregir y agregar horarios» a la encargada. Apagado (lo normal), ella solo puede solicitar correcciones y registros, que apruebas desde «Horarios del equipo». Encendido, sus botones pasan a «Corregir» y «Agregar» y se guardan directo, sin tu aprobación.", 87, "owner"],
     ["Letra grande para el sol", "En «Ajustes» (el último botón de la barra de abajo; si tu barra no se desliza, al final de «Inicio») está el botón «Letra grande y más contraste (para el sol)» agranda las letras y oscurece los colores para leer mejor al aire libre. Se guarda en tu teléfono.", 2, ""],
     ["Centro de parámetros", "Es una sección reservada para ti. Enciéndela en «Ajustes» → «Centro de parámetros». Luego tira de la barra «Agr. Borderío», arriba, hacia la derecha: la ramita se convierte en un engranaje y, al soltar, se abre un panel con lo que conviene revisar y actualizar, ordenado por tema (asesor, riego, cosecha, acumulador y plantación). Cada dato muestra su valor y de cuándo es; los que dependen del asesor llevan «A revisar» o «Validado» y los marcas tocando la etiqueta. Ahí anotas la estimación de cosecha del asesor y sus preguntas pendientes. Para cerrarlo, tira otra vez de la barra o toca la X. Si ya bajaste en la pantalla, aparece un engranaje en el cabezal. En «Ajustes» también está «Abrir parámetros».", 59, "owner"],
     ["Claro o nocturno", "En el computador, el botón «Apariencia» está arriba a la derecha. En el teléfono, abre «Ajustes» (último botón de la barra de abajo) y elige «Automática» (como tenga el teléfono), «Día» o «Noche». Queda guardada en ese teléfono.", 4, ""],
@@ -2770,6 +2772,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 87, f: "2026-12-09", t: "Mis horarios", d: "La encargada ve sus días trabajados (y los de la persona en práctica, solo lectura) en «Mis horarios». Para corregir una hora o registrar un día sin registro usa «Solicitar corrección» o «Solicitar registro»; Diego lo aprueba. Diego puede activarle «Corregir y agregar horarios» en «Visibilidad por usuario» para que lo haga directo.", g: "Mis horarios" },
     { v: 86, f: "2026-12-04", t: "Práctica profesional", d: "Quien está en práctica entra con su propia vista (Inicio, Tareas, Cuaderno, Horas y Guía). La encargada y el dueño ven en «Inicio» (celular o computador) y «Personal» la tarjeta «Mi practicante»: asignar tareas, aprobar horas, revisar fichas y descargar la carpeta de práctica." },
     { v: 85, f: "2026-11-26", t: "Evapotranspiración en el Panel", d: "Dos tarjetas nuevas en «Panel»: «Semana actual» (ET0 medida y proyectada día por día, frente a la proyección inicial del lunes y su historial, cruzada con el riego de los nogales con aviso de déficit o exceso) y «Semana anterior» (ET0 medida, temperatura y riego de esa semana). Se alimentan solas cada día desde la Action.", g: "Evapotranspiración en el Panel" },
     { v: 84, f: "2026-11-20", t: "Cuentas y pagos de luz", d: "En «Medidores» → «Tablero eléctrico» (solo dueño) hay una sección desplegable «Cuentas y pagos de luz»: los kWh y el total de cada cuenta de CGE y los pagos realizados, con el total pagado en los últimos 12 meses. Toca una cuenta o un pago para corregirlo, o usa «Registrar un pago».", g: "Cuentas y pagos de luz" },
@@ -3766,6 +3769,16 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       var swF = vsSw(onF, g.yo, x[0], x[1]); delete swF.dataset.t; if (!g.yo) swF.dataset.f = x[0]; rwF.appendChild(swF); cardL.appendChild(rwF);
     });
     cont.appendChild(cardL);
+    if (g.rol !== "colab"){
+      cont.appendChild(el("p", "vs-cap", "Permisos de función"));
+      var cardP = el("div", "vs-card");
+      PF.forEach(function(x){
+        var onP = g.yo || !!(cfg.f && cfg.f[x[0]] === 1), rwP = el("div", "vs-rw" + (onP ? "" : " off")), icP = el("span", "vs-i"); icP.appendChild(ico("personal")); rwP.appendChild(icP);
+        var nmP = el("span", "vs-nm", x[1]); nmP.appendChild(el("small", g.yo ? "f" : null, g.yo ? "Siempre activo para ti (dueño)" : x[2])); rwP.appendChild(nmP);
+        var swP = vsSw(onP, g.yo, x[0], x[1]); delete swP.dataset.t; if (!g.yo) swP.dataset.f = x[0]; rwP.appendChild(swP); cardP.appendChild(rwP);
+      });
+      cont.appendChild(cardP);
+    }
     var ns = cont.querySelector(".vs-strip"); if (ns) ns.scrollLeft = keepS; if (scEl) scEl.scrollTop = sl;
     vsMarcaVisto(g.m);
   }
@@ -5745,6 +5758,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     mods.push(["permisos", "Permisos", S.owner && pPend ? pPend + (pPend === 1 ? " por aprobar" : " por aprobar") : fHoy.length ? fHoy.map(function(x){ return x.por; }).join(", ") + " con permiso hoy" : "Días libres y saldo"]);
     if (S.owner) mods.push(["legal", "Legal", lgPend() ? lgPend() + (lgPend() === 1 ? " consulta pendiente" : " consultas pendientes") : "Condiciones y consultas legales"]);
     if (S.owner) mods.push(["horarios", "Horarios del equipo", enCampo ? enCampo + (enCampo === 1 ? " persona en el campo ahora" : " personas en el campo ahora") : "Quién está y cuándo entra y sale"]);
+    else if (S.manager) mods.push(["horarios", "Mis horarios", "Tus días trabajados y solicitar correcciones"]);
     if (S.manager){
       var nPorConf = S.jterc.filter(function(x){ return x.estado === "acordada" && x.fecha <= hy && (S.owner || x.uid === S.uid); }).length;
       mods.push(["terceros", "Terceros y jornadas", nPorConf ? nPorConf + (nPorConf === 1 ? " jornada por confirmar" : " jornadas por confirmar") : S.owner ? "Jornadas, abonos y lo que falta pagar" : "Quién vino y cuánto tiempo trabajó"]);
@@ -6835,6 +6849,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* LABORATORIO (solo dueño): asistente de mezclas. Se elige la unidad a preparar (bombada de 15 L o tambor de 200 L) y la receta se calcula para UNA unidad. Solo calcula y muestra: no registra nada ni descuenta bodega. Recetas por concentración, con margen de ±10 % (redondeado al entero más cercano). */
   /* Funciones en prueba: el dueño las ve siempre; las demás personas solo si él las activa en «Visibilidad por usuario» (visib/<correo>.f.asistente = 1). */
   function lbOn(){ return !!S.owner || !!(S.visCfg && S.visCfg.f && S.visCfg.f.asistente === 1); }
+  /* Permiso de horarios (visib/<correo>.f.horCorr = 1): sin él, la encargada solo puede SOLICITAR la corrección o el registro de un día y Diego lo aprueba; con él, «Corregir» y «Agregar» guardan directo. El dueño siempre puede. */
+  function horDirecto(){ return !!S.owner || !!(S.visCfg && S.visCfg.f && S.visCfg.f.horCorr === 1); }
+  var PF = [["horCorr", "Corregir y agregar horarios", "Sin esto solo puede solicitar la corrección o el registro de un día y tú lo apruebas. Con esto lo guarda directo."]];
   var LB = [["asistente", "Asistente de mezclas (laboratorio)", "Calcula bombadas y tambores con margen ±10 %. En prueba: solo calcula, no registra nada."]];
   var AS_MARGEN = 0.10, AS_LITROS = { bombada: 15, tambor: 200 }, AS_UN = { bombada: "Bombada de espalda (15 L)", tambor: "Tambor de 200 L" };
   var AS_RECETAS = [
@@ -10557,7 +10574,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       }
     }
     var acc = el("section", "sect"); var ag0 = el("div", "tiles");
-    [["Pedir días", "Vacaciones o permiso", "permisos", function(){ abrirPermiso(); }], ["Agendar trabajador", "Quién viene y a cargo de quién", "personal", function(){ abrirAgenda(); }], ["Calendario", "Permisos y agendados", "calendario", function(){ S.screen = "permisos"; render(); }], ["Terceros y jornadas", "Quién trabajó y cuánto", "terceros", function(){ S.screen = "terceros"; render(); }], ["Horarios del equipo", "Entradas y salidas", "horarios", function(){ S.screen = "horarios"; render(); }]].concat(S.owner ? [["Adeudados", adTileTxt(), "caja", function(){ adAbre("adeudados"); }], ["Perfiles", "Una cuenta y ficha por persona", "caja", function(){ pfAbre(); }]] : []).forEach(function(t){
+    [["Pedir días", "Vacaciones o permiso", "permisos", function(){ abrirPermiso(); }], ["Agendar trabajador", "Quién viene y a cargo de quién", "personal", function(){ abrirAgenda(); }], ["Calendario", "Permisos y agendados", "calendario", function(){ S.screen = "permisos"; render(); }], ["Terceros y jornadas", "Quién trabajó y cuánto", "terceros", function(){ S.screen = "terceros"; render(); }], [S.owner ? "Horarios del equipo" : "Mis horarios", S.owner ? "Entradas y salidas" : "Días trabajados y solicitudes", "horarios", function(){ S.screen = "horarios"; render(); }]].concat(S.owner ? [["Adeudados", adTileTxt(), "caja", function(){ adAbre("adeudados"); }], ["Perfiles", "Una cuenta y ficha por persona", "caja", function(){ pfAbre(); }]] : []).forEach(function(t){
       var tb = el("button", "tile"); tb.type = "button"; var ti = el("span", "ti"); ti.appendChild(ico(t[2])); tb.appendChild(ti); tb.appendChild(el("b", null, t[0])); tb.appendChild(el("small", null, t[1])); tb.onclick = t[3]; ag0.appendChild(tb);
     });
     acc.appendChild(ag0); f.appendChild(acc);
@@ -10965,6 +10982,76 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     c2.appendChild(el("p", "note", "En " + mes + ": " + md + (md === 1 ? " día" : " días") + " · " + dur(mt) + " (según lo registrado en la app)."));
     f.appendChild(c2); f.appendChild(c3);
     f.appendChild(el("p", "note", "Esta pantalla solo la ve el dueño."));
+    return f;
+  }
+
+  /* Encargada: sus días trabajados y, en solo lectura, los de la persona en práctica (sus horas se aprueban en «Mi practicante»).
+     «Solicitar corrección» y «Solicitar registro» van a Diego (colección correcciones, como cualquier corrección que no es del dueño).
+     «Corregir» y «Agregar» directo solo aparecen si Diego activa «Corregir y agregar horarios» en Visibilidad por usuario (horDirecto). */
+  function esPracticanteHor(p){ var k = p.nombre.toLowerCase(); return (S.personal || []).some(function(x){ return x.funcion === "Practicante" && String(x.nombre || "").trim().toLowerCase() === k; }); }
+  function buildHorariosEnc(){
+    var f = document.createDocumentFragment(), hd0 = ph("horarios");
+    var h2 = hd0.querySelector("h2"), p2 = hd0.querySelectorAll("p")[0]; if (h2) h2.textContent = "Mis horarios"; if (p2) p2.textContent = "Tus días trabajados y solicitudes";
+    f.appendChild(hd0);
+    var now = Date.now(), hy = fecha(), ws0 = weekStart(hy), directo = horDirecto();
+    var ps = personasHor().filter(function(p){ return p.uid === S.uid || esPracticanteHor(p); });
+    var yo = ps.filter(function(p){ return p.uid === S.uid; })[0];
+    if (!yo){ yo = { nombre: S.nombre, uid: S.uid, dias: {} }; (S.dias || []).forEach(function(d){ yo.dias[d.fecha] = (d.tramos || []).slice(); }); ps.push(yo); }
+    ps.sort(function(a, b){ return (a === yo ? -1 : 0) - (b === yo ? -1 : 0) || a.nombre.localeCompare(b.nombre, "es"); });
+    var c2 = el("section", "card sect"); c2.appendChild(el("h2", null, "Días trabajados"));
+    if (!S.horP || !ps.some(function(p){ return p.nombre.toLowerCase() === S.horP; })) S.horP = ps[0].nombre.toLowerCase();
+    if (ps.length > 1){
+      var fld = el("div", "field"), lb = el("label", null, "Persona"), sel = el("select"); lb.htmlFor = "horPersona"; sel.id = "horPersona";
+      fill(sel, ps.map(function(p){ return { value: p.nombre.toLowerCase(), label: p === yo ? p.nombre + " (tú)" : p.nombre }; }), S.horP);
+      sel.onchange = function(){ S.horP = sel.value; render(); };
+      fld.appendChild(lb); fld.appendChild(sel); c2.appendChild(fld);
+    }
+    var ws = S.horWs && S.horWs <= ws0 ? S.horWs : ws0, we = addDays(ws, 6);
+    var nav = el("div", "mes"), pv = el("button", null, "‹"), nx = el("button", null, "›");
+    pv.setAttribute("aria-label", "Semana anterior"); nx.setAttribute("aria-label", "Semana siguiente");
+    pv.onclick = function(){ S.horWs = addDays(ws, -7); render(); };
+    nx.disabled = ws >= ws0; nx.onclick = function(){ var n = addDays(ws, 7); S.horWs = n >= ws0 ? ws0 : n; render(); };
+    nav.appendChild(pv); nav.appendChild(el("b", null, rangoSem(ws, we))); nav.appendChild(nx); c2.appendChild(nav);
+    var P = ps.filter(function(p){ return p.nombre.toLowerCase() === S.horP; })[0], propio = P === yo, rows = el("div", "rows"), tot = 0, nd = 0, nCorr = 0;
+    for (var k = 0; k < 7; k++){
+      var fd = addDays(ws, k), tr = P.dias[fd] || [], r = el("div", "row"); r.appendChild(el("span", "l", dia(fd)));
+      var m = mins(tr, fd === hy ? now : null), abierto = tr.some(function(t){ return !t.salida; });
+      var txt = tr.length ? tr.map(function(t){ return hora(t.entrada) + "–" + (t.salida ? hora(t.salida) : "…"); }).join("  ") + " · " + dur(m) + (abierto && fd !== hy ? " · sin salida" : "") : "Sin registro";
+      var rr = el("span", "r", txt); rr.style.textAlign = "right"; if (!tr.length) rr.style.color = "var(--muted)";
+      if (tr.length){ nd++; tot += m; } if (abierto && fd !== hy) nCorr++;
+      if (propio && P.uid && fd <= hy){
+        var acc2 = el("span", "acc"); acc2.appendChild(rr);
+        var enviada = S.corr.some(function(c){ return c.uid === P.uid && c.fecha === fd && c.estado === "pendiente"; });
+        if (enviada) acc2.appendChild(el("span", "chip idle", "Solicitud enviada"));
+        else {
+          var etq = directo ? (abierto && fd !== hy ? "Corregir salida" : tr.length ? "Corregir" : "Agregar") : (tr.length ? "Solicitar corrección" : "Solicitar registro");
+          var bc = el("button", "small link2", etq); bc.type = "button"; bc.setAttribute("aria-label", etq + " del " + dia(fd));
+          (function(fd2){ bc.onclick = function(){ abrirCorreccion(P.uid, P.nombre, fd2); }; })(fd); acc2.appendChild(bc);
+        }
+        r.appendChild(acc2);
+      } else r.appendChild(rr);
+      rows.appendChild(r);
+    }
+    c2.appendChild(rows);
+    var tt = el("div", "total"); tt.appendChild(el("span", null, nd + (nd === 1 ? " día trabajado" : " días trabajados"))); tt.appendChild(el("span", null, dur(tot))); c2.appendChild(tt);
+    if (nCorr) c2.appendChild(el("p", "note warn", nCorr + (nCorr === 1 ? " día sin salida registrada: no cuenta horas hasta corregirlo." : " días sin salida registrada: no cuentan horas hasta corregirlos.")));
+    if (propio && P.uid){ var bo = el("button", "small", directo ? "+ Agregar un día olvidado" : "+ Solicitar un día olvidado"); bo.type = "button"; bo.onclick = function(){ abrirCorreccion(P.uid, P.nombre, null); }; c2.appendChild(bo); }
+    if (!propio) c2.appendChild(el("p", "note", "Solo lectura. Las horas de " + P.nombre + " se revisan y aprueban en «Mi practicante»."));
+    var ym = ws.slice(0, 7), md = 0, mt = 0;
+    Object.keys(P.dias).forEach(function(d){ if (d.slice(0, 7) === ym && P.dias[d].length){ md++; mt += mins(P.dias[d], d === hy ? now : null); } });
+    var mes = new Intl.DateTimeFormat("es-CL", { timeZone: "UTC", month: "long" }).format(new Date(ym + "-15T12:00:00Z"));
+    c2.appendChild(el("p", "note", "En " + mes + ": " + md + (md === 1 ? " día" : " días") + " · " + dur(mt) + " (según lo registrado en la app)."));
+    if (propio && !directo) c2.appendChild(el("p", "note", "Las solicitudes las revisa Diego; el registro cambia cuando él las aprueba."));
+    f.appendChild(c2);
+    var mis = S.corr.filter(function(c){ return c.uid === S.uid; }).slice(0, 5);
+    if (mis.length){
+      var c3 = el("section", "card sect"); c3.appendChild(el("h2", null, "Tus solicitudes")); var rs = el("div", "rows");
+      mis.forEach(function(c){
+        var r = el("div", "row"); r.appendChild(el("span", "l", dia(c.fecha)));
+        r.appendChild(el("span", "chip " + (c.estado === "aprobada" ? "ok" : "idle"), c.estado === "aprobada" ? "Aprobada" : c.estado === "rechazada" ? "Rechazada" : "Por aprobar")); rs.appendChild(r);
+      });
+      c3.appendChild(rs); f.appendChild(c3);
+    }
     return f;
   }
 
@@ -11903,9 +11990,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function abrirCorreccion(uid, nombre, f){
     coCtx = { uid: uid, nombre: nombre }; co14 = false;
     $("coQuien").textContent = uid === S.uid ? "Tus horas." : "Horas de " + nombre + ".";
-    $("coNota").textContent = S.owner ? "Se guarda directo. Queda anotado quién corrigió y las horas que había antes." : "Se envía a Diego y cuenta cuando él la apruebe. Queda anotado qué horas había antes.";
-    $("coOk").textContent = S.owner ? "Guardar corrección" : "Enviar a Diego";
-    $("coFechaF").hidden = !!f; $("coTitle").textContent = f ? "Corregir " + dia(f) : "Agregar un día olvidado";
+    var dir = horDirecto();
+    $("coNota").textContent = dir ? "Se guarda directo. Queda anotado quién corrigió y las horas que había antes." : "Se envía a Diego y cuenta cuando él la apruebe. Queda anotado qué horas había antes.";
+    $("coOk").textContent = dir ? "Guardar corrección" : "Enviar a Diego";
+    $("coFechaF").hidden = !!f; $("coTitle").textContent = f ? (dir ? "Corregir " : "Solicitar corrección · ") + dia(f) : (dir ? "Agregar un día olvidado" : "Solicitar un día olvidado");
     var hoyF = fecha(); $("coFecha").max = hoyF; $("coFecha").value = f || addDays(hoyF, -1); $("coMotivo").selectedIndex = 0;
     $("coFecha").onchange(); $("coSheet").hidden = false;
   }
@@ -11917,7 +12005,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   }
   async function enviarOGuardar(uid, nombre, f, tr, motivo){
     var antes = limpiaTr((docDia(uid, f) || {}).tramos);
-    if (S.owner){ await guardarAsistencia(uid, nombre, f, tr, motivo, antes, false); toast("Corrección guardada"); }
+    if (horDirecto()){ await guardarAsistencia(uid, nombre, f, tr, motivo, antes, false); toast("Corrección guardada"); }
     else { await S.db.collection("correcciones").doc().set({ uid: uid, nombre: nombre, fecha: f, tramos: tr, antes: antes, motivo: motivo, estado: "pendiente", ts: new Date().toISOString() }); toast("Corrección enviada. Diego la revisará"); }
   }
   $("coOk").onclick = async function(){
@@ -12256,6 +12344,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (S.screen === "acum") return setView("acum", buildAcum);
     if (S.screen === "personal" && S.manager) return setView("personal", buildPersonal);
     if (S.screen === "horarios" && S.owner) return setView("horarios", buildHorarios);
+    if (S.screen === "horarios" && S.manager) return setView("horarios", buildHorariosEnc);
     if (S.screen === "legal" && S.owner) return setView("legal", buildLegal);
     if (S.screen === "terceros" && S.manager) return setView("terceros", buildTerceros);
     if (S.screen === "medidores" && S.manager) return setView("medidores", buildMedidores);

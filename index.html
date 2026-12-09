@@ -2678,7 +2678,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 87;
+  var GUIA_V = 88;
   var GUIA = [
     ["Bienvenida", "Esta app sirve para anotar lo que pasa en el campo: cuándo llegas, qué trabajo hiciste, qué aplicaste y cuánto regaste. Todo se guarda solo y Diego lo ve.", 1, ""],
     ["Llegué y Me voy", "En «Inicio», al abrir la app te recibe una tarjeta con el saludo: toca «Llegué» para registrar tu llegada. Después, el encabezado de «Inicio» muestra el botón «Me voy» para cuando termines. Si sales a almorzar, usa «Me voy» y luego «Volví al campo».", 1, ""],
@@ -2718,7 +2718,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["Corregir o quitar un registro", "En «Trabajo», en «Últimos registros», toca un registro: debajo aparecen «Corregir» y «Quitar». «Corregir» abre la misma hoja de «Registrar trabajo» con los datos ya puestos (puedes cambiar el día, la actividad, el sector, las horas, quiénes y el detalle) y no crea un registro nuevo. «Quitar» pide un segundo toque: el botón pasa a «Confirmar», hundido y en rojo, y si no lo tocas vuelve solo a «Quitar» a los 4 segundos. En «Aplicar», «Últimas aplicaciones» también se toca para «Quitar»: el producto vuelve a la bodega; para cambiar una mezcla, quita la aplicación y regístrala de nuevo. Las colaboradoras solo corrigen lo que ellas anotaron. Para cambiar la fecha o quitar muchos a la vez, usa «Registros» en el computador.", 49, ""],
     ["Corregir un riego", "En «Últimos riegos», el botón «Corregir» permite cambiar el día, el sector, las horas o las notas de un riego ya anotado. «Anular» lo borra.", 26, "manager"],
     ["Trabajo", "En «Trabajo», el botón «Registrar trabajo realizado» anota qué se hizo, en qué sector, cuántas horas y con quién.", 2, ""],
-    ["Aplicar", "Elige el sector, el producto y la dosis. La app calcula cuánto producto va en cada estanque y avisa si algo no corresponde. Si hay una aplicación agendada, toca «Hacerla ahora» y todo viene cargado.", 1, ""],
+    ["Aplicar", "Elige el sector (o «Acumulador», para alguicidas y limpieza del acumulador), el producto y la dosis. La app calcula cuánto producto va en cada estanque y avisa si algo no corresponde. Si hay una aplicación agendada, toca «Hacerla ahora» y todo viene cargado.", 1, ""],
     ["Pasar de pantalla con el dedo", "En el teléfono puedes cambiar de sección deslizando el dedo hacia la izquierda (siguiente) o hacia la derecha (anterior) sobre la pantalla, además de tocar el menú de abajo. No funciona sobre campos de texto, listas o gráficos que se mueven de lado, ni con una hoja abierta; en Medidor el gesto cambia de medidor.", 70, ""],
     ["Limón completo", "El riego y la fertilización de limón se hacen en un solo sector, «Limón completo» (puedes cambiarle el nombre en «Editar sector»). Los cuarteles de limón (Cuartel 1 al 6) sirven para las labores: desmalezadora, tutores, amarres. Un cuartel no aparece al registrar o programar riegos.", 71, "manager"],
     ["Riego anulado", "Si anulas un riego registrado, queda en el historial con la etiqueta «ANULADO», sus horas dejan de contar en «Riego de la semana» y en la necesidad de agua, y su tarea vuelve a «Pendientes» con la tarjeta «ANULADA». Desde ahí el dueño puede reprogramarlo o tocar «Anular definitivamente», que exige elegir un motivo y escribir un reporte. La encargada toca «Pedir anulación definitiva» con su motivo y reporte: la solicitud llega al dueño, que toca «Aprobar anulación» o «Rechazar»; mientras tanto el riego sigue pendiente.", 68, ""],
@@ -2795,6 +2795,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 88, f: "2026-12-09", t: "Aplicaciones en el acumulador", d: "En «Registrar aplicación» ahora puedes elegir «Acumulador» como lugar (por ejemplo, para un alguicida). No es un sector de cultivo: no cuenta en riego, superficies ni evapotranspiración, y no marca reingreso ni carencia en los cuarteles. Además, en «Ajustar stock» con «Conteo real» ahora puedes dejar un producto en 0 cuando se acaba." },
     { v: 87, f: "2026-12-09", t: "Mis horarios", d: "La encargada ve sus días trabajados (y los de la persona en práctica, solo lectura) en «Mis horarios», como calendario o como tarjetas por semana. Para corregir una hora o registrar un día sin registro usa «Solicitar corrección» o «Solicitar registro»; Diego lo aprueba. Diego puede activarle «Corregir y agregar horarios» en «Visibilidad por usuario» para que lo haga directo.", g: "Mis horarios" },
     { v: 86, f: "2026-12-04", t: "Práctica profesional", d: "Quien está en práctica entra con su propia vista (Inicio, Tareas, Cuaderno, Horas y Guía). La encargada y el dueño ven en «Inicio» (celular o computador) y «Personal» la tarjeta «Mi practicante»: asignar tareas, aprobar horas, revisar fichas y descargar la carpeta de práctica." },
     { v: 85, f: "2026-11-26", t: "Evapotranspiración en el Panel", d: "Dos tarjetas nuevas en «Panel»: «Semana actual» (ET0 medida y proyectada día por día, frente a la proyección inicial del lunes y su historial, cruzada con el riego de los nogales con aviso de déficit o exceso) y «Semana anterior» (ET0 medida, temperatura y riego de esa semana). Se alimentan solas cada día desde la Action.", g: "Evapotranspiración en el Panel" },
@@ -6531,7 +6532,11 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function prodById(id){ return S.productos.filter(function(p){ return p.id === id; })[0]; }
   function pSel(){ return prodById($("apProd").value); }
   function p2Sel(){ return $("apProd2").value ? prodById($("apProd2").value) : null; }
-  function secSel(){ return S.cuarteles.filter(function(c){ return c.id === $("apSector").value; })[0]; }
+  /* «Acumulador»: lugar solo para aplicaciones (alguicida, limpieza). No es un cuartel: no tiene especie, hectáreas ni árboles,
+     no entra en riego, superficies ni evapotranspiración. Se guarda con sectorId "acumulador"; como no coincide con ningún cuartel,
+     no genera reingreso ni carencia en los cultivos. */
+  var ACUM = { id: "acumulador", nombre: "Acumulador", especie: "", ha: 0, esAcum: true };
+  function secSel(){ if ($("apSector").value === ACUM.id) return ACUM; return S.cuarteles.filter(function(c){ return c.id === $("apSector").value; })[0]; }
   function menor(u){ return u === "L" ? "mL" : u === "kg" ? "g" : u; }
   function mil(u){ return u === "L" || u === "kg" ? 1000 : 1; }
   var man = { c1: false, c2: false, aw: false, tk: false, mo: false }, apForzar = false, apDup = false;
@@ -6606,7 +6611,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var po = prodOrden().map(function(p){ return { value: p.id, label: p.nombre }; });
     fill($("apProd"), po); fill($("apProd2"), [{ value: "", label: "Ninguno" }].concat(po));
     fill($("apModo"), MODOS, "ha"); fill($("apModo2"), MODOS, "pct");
-    fill($("apSector"), [{ value: "", label: "Todo el campo" }].concat(sectoresOrden().map(function(c){ return { value: c.id, label: c.nombre }; })));
+    fill($("apSector"), [{ value: "", label: "Todo el campo" }].concat(sectoresOrden().map(function(c){ return { value: c.id, label: c.nombre }; })).concat([{ value: ACUM.id, label: ACUM.nombre }]));
     fill($("apEquipo"), EQUIPOS);
     ["apHa", "apDosis", "apDosis2", "apAgua", "apAguaTot", "apTanque", "apBombas", "apCant", "apCant2", "apNotas"].forEach(function(id){ $(id).value = ""; });
     man = { c1: false, c2: false, aw: false, tk: false, mo: false }; apForzar = false; apDup = false; $("apOk").textContent = "Guardar aplicación";
@@ -6692,8 +6697,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     b.disabled = false;
   };
   $("stOk").onclick = async function(){
-    var n = numI($("stCant")); if (!n){ toast("Escribe la cantidad."); return; }
-    var m = $("stMotivo").value; if (m === "Pérdida o derrame") n = -Math.abs(n); else if (m === "Compra") n = Math.abs(n);
+    var n = numI($("stCant")), m = $("stMotivo").value, esConteo = m.indexOf("Conteo") === 0;
+    /* En un conteo real el 0 es válido: así un producto que se acabó queda en cero. */
+    if (esConteo ? (n == null || isNaN(n) || n < 0) : !n){ toast("Escribe la cantidad."); return; }
+    if (m === "Pérdida o derrame") n = -Math.abs(n); else if (m === "Compra") n = Math.abs(n);
     else if (m.indexOf("Conteo") === 0){ var real = n; n = Math.round((real - stockDe(stProd)) * 1000) / 1000; if (!n){ toast("Ya coincide con lo que figura en la bodega."); return; } m = "Ajuste de inventario (conteo real: " + nf(real, 2) + " " + stProd.unidad + ")"; }
     var b = $("stOk"); b.disabled = true;
     var base = { productoId: stProd.id, producto: stProd.nombre, unidad: stProd.unidad, cantidad: n, motivo: m, ts: new Date().toISOString(), por: S.nombre, uid: S.uid };

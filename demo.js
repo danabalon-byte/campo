@@ -8,6 +8,7 @@
     manager: { uid: "u_demo_enc",    nombre: "Encargada demo",    titulo: "Encargada", email: "encargada@demo.invalid",    desc: "Agenda y registra el trabajo, los riegos y las aplicaciones. No ve lo reservado al dueño.", lvl: 2 },
     member:  { uid: "u_demo_colab",  nombre: "Colaboradora demo", titulo: "Colaboradora", email: "colaboradora@demo.invalid", desc: "Registra su llegada y salida, ve la agenda y marca tareas hechas.", lvl: 1 }
   };
+  PERFILES.practicante = { uid: "u_demo_pract", nombre: "Practicante demo", titulo: "Practicante", email: "practicante@demo.invalid", desc: "Vista propia: jornada, tareas, cuaderno de fichas y horas.", lvl: 1 };
   var elegido = PERFILES[q.get("demo")] ? q.get("demo") : null;
   var SK = "demo_store_v2";
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
@@ -80,6 +81,15 @@
     [[-1, 9, 13]].forEach(function (x) {
       s["asistencia/u_demo_rosa/dias/" + dia(x[0])] = { fecha: dia(x[0]), tramos: [{ entrada: iso(x[0], x[1] + 3), salida: iso(x[0], x[2] + 3), por: "Rosa Muñoz" }] };
     });
+    /* Práctica (SIMULADO) */
+    var up = "u_demo_pract";
+    s["practica/" + up] = { nombre: "Practicante demo", email: "practicante@demo.invalid", ts: ago(100) };
+    s["practica/" + up + "/ajustes/meta"] = { meta: 360, desde: dia(-20) };
+    [[-1, 8, 16], [-2, 8, 13], [-3, 8, 16]].forEach(function (x) { s["asistencia/" + up + "/dias/" + dia(x[0])] = { fecha: dia(x[0]), tramos: [{ entrada: iso(x[0], x[1] + 3), salida: iso(x[0], x[2] + 3), por: "Practicante demo" }] }; });
+    s["practica/" + up + "/visados/" + dia(-3)] = { fecha: dia(-3), min: 480, estado: "visado", por: "Encargada demo" };
+    s["practica/" + up + "/tareas/pt1"] = { fecha: dia(0), titulo: "Revisar goteros del sector 2", sectorId: "s2", sector: "Sector 2 nogal", plan: 2, nota: "Anota los goteros tapados por hilera.", estado: "pendiente", propia: false, por: "Encargada demo" };
+    s["practica/" + up + "/tareas/pt2"] = { fecha: dia(-1), titulo: "Ordenar herramientas de poda", plan: 13, estado: "pendiente", propia: false, por: "Encargada demo" };
+    s["practica/" + up + "/fichas/pf1"] = { fecha: dia(-1), titulo: "Poda de formación", sectorId: "s1", sector: "Sector 1 nogal", hice: "Despunte en 20 árboles.", aprendi: "Elegir la yema de continuación.", duda: "¿Se sella el corte?", plan: [10], comp: [9], fotos: [], estado: "enviada", ts: ago(20) };
     s["config/asesor"] = { estim: [{ k: 2027, kg: 3300, fecha: dia(-2), nota: "Estimación de ejemplo" }], preg: [{ t: "¿Cada cuánto conviene regar en enero?", fecha: dia(-3), hecha: false }, { t: "¿Cuándo hacer la próxima poda de formación?", fecha: dia(-5), hecha: true }], val: {}, facSeco: 0.4 };
     return s;
   }
@@ -136,7 +146,8 @@
     me: async function () { return { id: PERFILES[elegido].uid, name: nombreProbador || PERFILES[elegido].nombre, email: PERFILES[elegido].email }; },
     isOwner: async function () { return PERFILES[elegido].lvl >= 3; },
     canEdit: async function () { return PERFILES[elegido].lvl >= 2; },
-    can: function () { return null; }
+    can: function () { return null; },
+    isPracticante: async function () { return elegido === "practicante"; }
   };
   window.claude = { use: async function (n) { if (n !== "db" && n !== "user") return null; await listo; return n === "db" ? db : user; } };
   window.__salir = function () { location.href = location.pathname + "?demo"; };
@@ -169,7 +180,7 @@
     sw.onclick = function () { location.href = "?demo=" + (esAdm ? ultimo : "owner"); };
     f.appendChild(sw);
     if (!esAdm) {
-      [["manager", "Encargada"], ["member", "Colaboradora"]].forEach(function (x) {
+      [["manager", "Encargada"], ["member", "Colaboradora"], ["practicante", "Practicante"]].forEach(function (x) {
         var c = document.createElement("button"); c.type = "button"; c.className = "dm-ch"; c.textContent = x[1]; c.setAttribute("aria-pressed", elegido === x[0] ? "true" : "false");
         c.onclick = function () { ss("demo_user", x[0]); location.href = "?demo=" + x[0]; };
         f.appendChild(c);

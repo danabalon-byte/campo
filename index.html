@@ -2678,7 +2678,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 93;
+  var GUIA_V = 94;
   var GUIA = [
     ["Bienvenida", "Esta app sirve para anotar lo que pasa en el campo: cuándo llegas, qué trabajo hiciste, qué aplicaste y cuánto regaste. Todo se guarda solo y Diego lo ve.", 1, ""],
     ["Llegué y Me voy", "En «Inicio», al abrir la app te recibe una tarjeta con el saludo: toca «Llegué» para registrar tu llegada. Después, el encabezado de «Inicio» muestra el botón «Me voy» para cuando termines. Si sales a almorzar, usa «Me voy» y luego «Volví al campo».", 1, ""],
@@ -2797,6 +2797,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 94, f: "2026-12-09", t: "Estaciones y sectores en la guía del programador", d: "La guía «Cómo programar el riego» ahora confirma que las estaciones 1 a 4 del programador son los sectores 1 a 4 de nogal, la 5 es el vivero y la 6 el limón.", g: "Cómo programar el riego" },
     { v: 93, f: "2026-12-09", t: "Limón y nogales en la guía del programador", d: "La guía «Cómo programar el riego» ahora indica que el paso manual de la matriz de limones se cierra siempre al terminar y debe estar cerrado antes de regar los nogales; que el limón riega 1,5 h diarias y que la estación 5 es el vivero.", g: "Cómo programar el riego" },
     { v: 92, f: "2026-12-09", t: "Riego manual en la guía del programador", d: "La guía «Cómo programar el riego» ahora explica el riego manual: mantener ► más de 3 segundos, elegir la estación y darle tiempo (un solo uso). Es la forma de regar el limón (estación 6) después de abrir el paso manual de la matriz.", g: "Cómo programar el riego" },
     { v: 91, f: "2026-12-09", t: "Papelera de borrados", d: "Todo lo que se quita o descarta queda guardado 30 días en «Ajustes» → «Papelera y registro de borrados», con quién lo hizo y cuándo, y se puede restaurar con «Restaurar». Si la copia no se puede guardar, no se borra nada.", g: "Papelera de borrados" },

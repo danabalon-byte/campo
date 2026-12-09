@@ -40,7 +40,7 @@
   function estilos() {
     if (document.getElementById("prCss")) return;
     var s = el("style"); s.id = "prCss";
-    s.textContent = "body.pr-on>*:not(#pr):not(.pr-ov):not(#prToast):not(#demoBar):not(#demoSw){display:none !important}" +
+    s.textContent = "body.pr-on>*:not(#pr):not(.pr-ov):not(.pr-tour):not(#prToast):not(#demoBar):not(#demoSw){display:none !important}" +
       "#pr{max-width:540px;margin:0 auto;display:grid;gap:14px;padding:max(14px,env(safe-area-inset-top)) 0 24px}" +
       ".pr-c{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.pr-c h2{font-size:21px}.pr-c h3{font-size:17px}" +
       ".pr-hero{background:var(--hero);color:var(--on-hero);border-radius:20px;padding:18px;display:grid;gap:10px}.pr-hero h1{font-size:28px}.pr-big{font-size:38px;font-weight:700;font-family:var(--font-display);font-variant-numeric:tabular-nums}" +
@@ -60,6 +60,11 @@
       ".pr-ck{display:flex;gap:10px;align-items:center;min-height:44px}.pr-ck input{width:22px;height:22px;flex:none}.pr-ov details{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.pr-ov summary{min-height:32px;font-weight:700;cursor:pointer}" +
       ".pr-fotos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.pr-fotos figure{margin:0;display:grid;gap:4px}.pr-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--surface-2)}.pr-fotos select,.pr-fotos input{font:inherit;font-size:15px;min-height:40px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:4px 8px}" +
       "#prToast{position:fixed;left:16px;right:16px;bottom:96px;z-index:90;max-width:508px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:12px 16px}#prToast[hidden]{display:none}";
+    s.textContent += ".pr-tour{position:fixed;inset:0;z-index:70;pointer-events:none}.pr-tour .hl{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,20,12,.66);outline:3px solid var(--lemon);transition:all .25s}" +
+      ".pr-tour .bx{position:fixed;left:12px;right:12px;max-width:516px;margin:0 auto;background:var(--surface);color:var(--fg);border-radius:18px;padding:16px;display:grid;gap:10px;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.4)}.pr-tour .bx h3{font-size:20px}.pr-tour .bx p{font-size:17px;line-height:1.45}" +
+      ".pr-pts{display:flex;gap:5px;flex-wrap:wrap}.pr-pts i{width:9px;height:9px;border-radius:50%;background:var(--line)}.pr-pts i.on{background:var(--accent)}" +
+      ".pr-ej{display:block;font-size:14px;line-height:1.35;color:var(--muted);font-weight:400;margin-top:4px}.pr-chk{background:var(--surface-2);border-radius:12px;padding:10px 12px;line-height:1.7}.pr-ens{background:var(--ok-bg);color:var(--ok-fg);border-radius:12px;padding:10px 12px;font-weight:700}" +
+      ".pr-ac{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px}.pr-ac summary{font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center;cursor:pointer}.pr-ac ul,.pr-ac ol{margin:0;padding-left:22px;display:grid;gap:6px}.pr-ac p{margin:0}";
     document.head.appendChild(s);
   }
 
@@ -77,6 +82,7 @@
     else { i = el("input"); i.type = tipo; if (tipo === "text") i.maxLength = 120; }
     i.value = val == null ? "" : val; l.appendChild(i); c.appendChild(l); return i;
   }
+  function ayuda(i, t) { var l = i.parentNode; if (l) l.appendChild(el("small", "pr-ej", t)); }
   function casillas(c, titulo, nombres, sel) {
     var d = el("details"); d.appendChild(el("summary", null, titulo)); var cks = [];
     nombres.forEach(function (n, k) { var l = el("label", "pr-ck"), i = el("input"); i.type = "checkbox"; i.checked = (sel || []).indexOf(k + 1) >= 0; l.appendChild(i); l.appendChild(el("span", null, (k + 1) + ". " + n)); d.appendChild(l); cks.push(i); });
@@ -152,7 +158,7 @@
   async function iniciar(db, user) {
     estilos(); document.body.classList.add("pr-on");
     var uid = await user.id(), me = await user.me(), email = String(me.email || "").toLowerCase();
-    var P = { tab: "inicio", seg: "tareas", agenda: "dia", nombre: null, cuarteles: [], aplic: [], perim: null, filtro: "" }, D = {};
+    var P = { tab: "inicio", seg: "tareas", agenda: "dia", cuad: "fichas", planAb: {}, nombre: null, cuarteles: [], aplic: [], perim: null, filtro: "" }, D = {};
     var raiz = el("main"); raiz.id = "pr"; document.body.appendChild(raiz);
     var nav = el("nav"); nav.id = "prNav"; nav.setAttribute("aria-label", "Secciones"); raiz.appendChild(nav);
     var cuerpo = el("div", "pr-c"); raiz.appendChild(cuerpo);
@@ -204,24 +210,28 @@
     }
 
     /* ---- fichas ---- */
-    function editarFicha(f, deTarea) {
+    function editarFicha(f, deTarea, ensayo) {
       var nueva = !f;
       f = f || { fecha: hoy(), titulo: deTarea ? deTarea.titulo : "", sectorId: deTarea ? deTarea.sectorId || "" : "", plan: deTarea && deTarea.plan ? [deTarea.plan] : [], comp: [], fotos: [], estado: "borrador" };
-      var h = hojaNueva(nueva ? "Nueva ficha" : "Ficha de " + dia(f.fecha)), c = h.c, soloVer = f.estado === "aprobada";
-      if (soloVer) { c.appendChild(tagFicha(f)); verFicha(c, f); verFotos(c, db, uid, f.fotos); return; }
+      var h = hojaNueva(ensayo ? "Ficha de ensayo" : nueva ? "Nueva ficha" : "Ficha de " + dia(f.fecha)), c = h.c, soloVer = f.estado === "aprobada" && !ensayo;
+      if (ensayo) c.appendChild(el("p", "pr-ens", "Esto es un ensayo para practicar: no se guarda nada ni lo ve nadie."));
+      var chk = el("p", "pr-chk"); c.appendChild(chk);
+      if (soloVer) { chk.remove(); c.appendChild(tagFicha(f)); verFicha(c, f); verFotos(c, db, uid, f.fotos); return; }
       if (f.obs) c.appendChild(el("p", "pr-w", "Tu tutora pide: " + f.obs));
       if (f.respuesta) c.appendChild(el("p", "pr-n", "Respuesta a tu duda: " + f.respuesta));
       var fe = campo(c, "Fecha", "date", f.fecha), ti = campo(c, "Labor realizada", "text", f.titulo), se = campo(c, "Sector", "sel", f.sectorId || "", sectores());
       var hi = campo(c, "Desde (hora)", "time", f.hi), hf = campo(c, "Hasta (hora)", "time", f.hf);
       var hc = campo(c, "Qué hice", "area", f.hice), ap = campo(c, "Qué aprendí", "area", f.aprendi), ep = campo(c, "Herramientas y protección usada", "area", f.epp), du = campo(c, "Dudas para mi tutora", "area", f.duda);
+      ayuda(ti, "Ejemplo: «Revisión de goteros en el sector 2». Una línea, con el nombre de la labor."); ayuda(hc, "Cuenta en orden qué hiciste, dónde y con cuánto: «Recorrí las hileras 1 a 6 y limpié 9 goteros tapados…». Es lo único obligatorio para enviar."); ayuda(ap, "Una cosa concreta que aprendiste y qué harías distinto la próxima vez."); ayuda(ep, "Qué herramientas usaste y qué protección llevabas: guantes, lentes, sombrero, bloqueador…"); ayuda(du, "Lo que no entendiste o quieres confirmar. Tu tutora te responde en la misma ficha.");
       var plan = casillas(c, "Tareas de mi plan de práctica", PLAN, f.plan), comp = casillas(c, "Competencias que practiqué", COMP, f.comp);
+      c.appendChild(el("p", "pr-ej", "Marca solo lo que de verdad practicaste hoy. Toca el título para abrir la lista."));
       var fotos = (f.fotos || []).map(function (x) { return Object.assign({}, x); }), quitadas = [];
       c.appendChild(el("h3", null, "Fotos")); c.appendChild(el("p", "pr-n", "Hasta " + MAXF + ". No fotografíes personas sin su permiso."));
       var g = el("div", "pr-fotos"); c.appendChild(g);
       var inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true; inp.hidden = true; c.appendChild(inp);
       var mas = btn("pr-b", "+ Agregar fotos", function () { inp.click(); }); c.appendChild(mas);
       function galeria() {
-        g.replaceChildren(); mas.disabled = fotos.length >= MAXF;
+        g.replaceChildren(); mas.disabled = fotos.length >= MAXF; revisa();
         fotos.forEach(function (x, k) {
           var fg = el("figure"), im = el("img"); im.alt = "Foto " + (k + 1); if (x.data) im.src = x.data; else foto(db, uid, x.id).then(function (d) { im.src = d; }); fg.appendChild(im);
           var s = el("select"); s.setAttribute("aria-label", "Momento"); MOM.forEach(function (m) { s.appendChild(el("option", null, m)); }); s.value = x.momento; s.onchange = function () { x.momento = s.value; }; fg.appendChild(s);
@@ -234,9 +244,15 @@
         for (var i = 0; i < l.length; i++) { try { fotos.push({ data: await comprimir(l[i]), momento: "Durante", pie: "" }); } catch (e) { avisa("No se pudo leer una foto."); } }
         galeria();
       };
+      function revisa() {
+        var it = [["Labor", ti.value.trim()], ["Qué hice", hc.value.trim()], ["Qué aprendí", ap.value.trim()], ["Herramientas y protección", ep.value.trim()], ["Una tarea del plan", plan().length], ["Fotos", fotos.length]];
+        var ok = it.filter(function (x) { return x[1]; }).length; chk.textContent = "Tu ficha: " + ok + " de " + it.length + " partes. " + it.map(function (x) { return (x[1] ? "✔ " : "○ ") + x[0]; }).join("  ");
+      }
+      c.addEventListener("input", revisa); c.addEventListener("change", revisa);
       galeria();
       var bs = [];
       async function guardar(estado) {
+        if (ensayo) { h.cerrar(); avisa("Ensayo terminado: no se guardó nada"); return; }
         if (!ti.value.trim()) { avisa("Escribe la labor realizada."); ti.focus(); return; }
         if (estado === "enviada" && !hc.value.trim()) { avisa("Cuenta qué hiciste antes de enviar."); hc.focus(); return; }
         bs.forEach(function (b) { b.disabled = true; });
@@ -254,7 +270,7 @@
           h.cerrar(); avisa(estado === "enviada" ? "Ficha enviada a tu tutora" : "Borrador guardado");
         } catch (e) { fallo(e); bs.forEach(function (b) { b.disabled = false; }); }
       }
-      bs.push(btn("pr-p", "Enviar a mi tutora", function () { guardar("enviada"); })); bs.push(btn("pr-b", "Guardar borrador", function () { guardar("borrador"); }));
+      if (ensayo) bs.push(btn("pr-p", "Terminé el ensayo", function () { guardar("ensayo"); })); else { bs.push(btn("pr-p", "Enviar a mi tutora", function () { guardar("enviada"); })); bs.push(btn("pr-b", "Guardar borrador", function () { guardar("borrador"); })); }
       bs.forEach(function (b) { c.appendChild(b); });
     }
 
@@ -286,13 +302,103 @@
     function vacio(c, t) { c.appendChild(el("p", "pr-n", t)); }
     function atrasadas() { return D.tareas.filter(function (t) { return t.estado !== "hecha" && (t.propia || (t.fecha && t.fecha < hoy())); }); }
 
+    /* Plan de práctica del liceo: 13 tareas de la especialidad y 9 competencias, con lo que ya se documentó de cada una. */
+    function enviadas(n, clave) { return D.fichas.filter(function (f) { return f.estado !== "borrador" && (f[clave] || []).indexOf(n) >= 0; }); }
+    function vistaPlan(c) {
+      var cob = PLAN.map(function (t, i) { return enviadas(i + 1, "plan"); }), con = cob.filter(function (l) { return l.length; }).length;
+      var ap = PLAN.filter(function (t, i) { return cob[i].some(function (f) { return f.estado === "aprobada"; }); }).length;
+      var r = card("Mi avance en el plan"), b = el("div", "pr-bar"); b.setAttribute("role", "img"); b.setAttribute("aria-label", con + " de " + PLAN.length + " tareas con ficha enviada");
+      [con, ap].forEach(function (m) { var x = el("i"); x.style.width = (m / PLAN.length * 100) + "%"; b.appendChild(x); }); r.appendChild(b);
+      r.appendChild(fila("Tareas con ficha enviada", con + " de " + PLAN.length)); r.appendChild(fila("Con ficha aprobada", ap + " de " + PLAN.length));
+      r.appendChild(el("p", "pr-n", "Toca una tarea para ver sus fichas, lo que tienes asignado y documentar una nueva.")); c.appendChild(r);
+      var k = card("Tareas de la especialidad");
+      PLAN.forEach(function (t, i) {
+        var n = i + 1, fl = D.fichas.filter(function (f) { return (f.plan || []).indexOf(n) >= 0; }), env = cob[i], abierta = !!P.planAb[n];
+        var e = el("div", "pr-it"), cab = btn("pr-b", n + ". " + t + " — " + (env.length ? env.length + (env.length === 1 ? " ficha" : " fichas") : "sin fichas"), function () { P.planAb[n] = !abierta; pinta(); });
+        cab.setAttribute("aria-expanded", abierta ? "true" : "false"); e.appendChild(cab);
+        if (!abierta) { if (env.length) e.appendChild(el("span", "pr-n", "Última: " + dia(env.map(function (f) { return f.fecha; }).sort().pop()))); k.appendChild(e); return; }
+        var as = D.tareas.filter(function (x) { return !x.propia && x.plan === n && x.estado !== "hecha"; });
+        if (as.length) { e.appendChild(el("b", null, "Asignado por tu tutora")); as.forEach(function (x) { e.appendChild(itemTarea(x)); }); }
+        if (fl.length) { e.appendChild(el("b", null, "Fichas de esta tarea")); fl.forEach(function (f) { e.appendChild(itemFicha(f)); }); }
+        else if (!as.length) e.appendChild(el("p", "pr-n", "Todavía no documentas esta tarea."));
+        e.appendChild(btn("pr-p", "Documentar «" + t + "»", function () { editarFicha(null, { titulo: t, plan: n }); })); k.appendChild(e);
+      });
+      c.appendChild(k);
+      var q = card("Competencias que he practicado"); q.appendChild(el("p", "pr-n", "Cuántas fichas enviadas marcaste en cada una."));
+      COMP.forEach(function (t, i) { q.appendChild(fila(t, String(enviadas(i + 1, "comp").length))); }); c.appendChild(q);
+    }
+
+    /* ---- recorrido guiado: resalta cada parte de la app y explica para qué sirve ---- */
+    var PASOS = [
+      { t: "Bienvenido a tu cuaderno de práctica", x: "En 2 minutos te muestro cada parte de la app: cómo marcar tu jornada, qué hacer cada día y cómo llenar tus fichas. Puedes salir cuando quieras y repetirlo desde la pestaña Guía.", tab: "inicio" },
+      { t: "Tu jornada", x: "Aquí ves si estás en el campo y cuánto llevas hoy. Tu tutora revisa y aprueba cada día.", tab: "inicio", sel: "hero" },
+      { t: "Llegué / Me voy", x: "Toca «Llegué» cuando llegues al campo. Para la colación toca «Me voy» y, al volver, «Volví al campo». Al terminar el día, «Me voy». La hora la guarda la app: no tienes que escribirla.", tab: "inicio", sel: "jornada" },
+      { t: "Avisos de seguridad", x: "Si un sector fue tratado con un producto, aquí aparece en rojo hasta cuándo no puedes entrar o cosechar. Léelos todos los días antes de empezar.", tab: "inicio", sel: "avisos", opc: true },
+      { t: "Hoy te toca", x: "Las tareas que tu tutora te asignó para hoy. «Marcar hecha» cuando termines y «Documentar» para anotarla en una ficha.", tab: "inicio", sel: "hoy" },
+      { t: "Anotar una actividad", x: "Este botón abre una ficha nueva. Anota cada labor el mismo día, mientras la recuerdas bien: sirve para tu informe final.", tab: "inicio", sel: "anotar" },
+      { t: "Tareas", x: "Aquí ves lo que debes hacer por día o por semana. En «Pendientes» están lo atrasado, tus propios recordatorios y las fichas por completar.", tab: "tareas", sel: "seg-tareas" },
+      { t: "Cuaderno", x: "Aquí viven todas tus fichas: borradores, enviadas, con observaciones y aprobadas. Cada una lleva qué hiciste, qué aprendiste y fotos.", tab: "cuaderno", cuad: "fichas", sel: "seg-fichas" },
+      { t: "Mi plan de práctica", x: "En esta pestaña ves las 13 tareas de tu especialidad y las 9 competencias. Cada ficha que envíes suma a una tarea. Toca una tarea para ver sus fichas o documentarla.", tab: "cuaderno", cuad: "plan", sel: "seg-fichas" },
+      { t: "Horas", x: "Aquí ves tus jornadas y si ya fueron aprobadas. Si olvidaste marcar un día o la salida, usa «Pedir corrección» y explica el motivo.", tab: "horas", sel: "historial" },
+      { t: "Guía y ayuda", x: "En esta pestaña tienes lecciones cortas, una ficha de ejemplo bien hecha y una ficha de ensayo para practicar sin que se guarde nada. También puedes repetir este recorrido.", tab: "guia", sel: "nav-guia" }
+    ];
+    function recorridoHecho() { try { return localStorage.getItem("pr_tour_" + uid) === "1"; } catch (e) { return false; } }
+    function recorrido(ini) {
+      var i = ini || 0, ov = el("div", "pr-tour"), hl = el("div", "hl"), bx = el("div", "bx"), tm = 0, dir = 1;
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Recorrido de la app"); ov.appendChild(hl); ov.appendChild(bx); document.body.appendChild(ov);
+      function objetivo() { var s = PASOS[i]; return s.sel ? document.querySelector('[data-tour="' + s.sel + '"]') : null; }
+      function pos() {
+        var o = objetivo(), r = o ? o.getBoundingClientRect() : null, vh = window.innerHeight;
+        if (r && r.width) { hl.style.cssText = "top:" + (r.top - 6) + "px;left:" + (r.left - 6) + "px;width:" + (r.width + 12) + "px;height:" + (r.height + 12) + "px"; var abajo = r.top + r.height / 2 > vh * 0.5; bx.style.top = abajo ? "12px" : "auto"; bx.style.bottom = abajo ? "auto" : "86px"; }
+        else { hl.style.cssText = "top:50%;left:50%;width:0;height:0"; bx.style.top = "20%"; bx.style.bottom = "auto"; }
+      }
+      function cierra(fin) { clearInterval(tm); ov.remove(); document.removeEventListener("keydown", tecla); if (fin) { try { localStorage.setItem("pr_tour_" + uid, "1"); } catch (e) {} } }
+      function tecla(e) { if (e.key === "Escape") cierra(true); }
+      function muestra() {
+        var s = PASOS[i]; P.tab = s.tab; if (s.cuad) P.cuad = s.cuad; pinta(); window.scrollTo(0, 0);
+        setTimeout(function () {
+          var o = objetivo(); if (s.sel && !o && s.opc) { i += dir; if (i >= 0 && i < PASOS.length) muestra(); else cierra(true); return; }
+          if (o && s.sel.indexOf("nav-") !== 0) o.scrollIntoView({ block: "center" });
+          bx.replaceChildren(); bx.appendChild(el("h3", null, s.t)); bx.appendChild(el("p", null, s.x));
+          var pts = el("div", "pr-pts"); PASOS.forEach(function (x, k) { pts.appendChild(el("i", k === i ? "on" : "")); }); pts.setAttribute("aria-label", "Paso " + (i + 1) + " de " + PASOS.length); bx.appendChild(pts);
+          bx.appendChild(el("p", "pr-n", "Paso " + (i + 1) + " de " + PASOS.length));
+          var fila2 = el("div", "pr-row");
+          if (i > 0) fila2.appendChild(btn("pr-b", "← Atrás", function () { dir = -1; i--; muestra(); }));
+          var sig = btn("pr-p", i === PASOS.length - 1 ? "Terminar" : "Siguiente →", function () { if (i === PASOS.length - 1) { cierra(true); P.tab = "inicio"; pinta(); } else { dir = 1; i++; muestra(); } });
+          fila2.appendChild(sig); bx.appendChild(fila2); bx.appendChild(btn("pr-b", "Saltar el recorrido", function () { cierra(true); P.tab = "inicio"; pinta(); }));
+          pos(); sig.focus({ preventScroll: true });
+        }, 140);
+      }
+      document.addEventListener("keydown", tecla); tm = setInterval(pos, 400); muestra();
+    }
+
+    /* ---- una ficha bien hecha, explicada campo por campo ---- */
+    function ejemploFicha() {
+      var h = hojaNueva("Una ficha bien hecha"), c = h.c;
+      c.appendChild(el("p", "pr-ens", "EJEMPLO inventado para aprender: no es un registro real."));
+      [["Labor", "Revisión de goteros en el sector 2", "Nombra la labor en una línea, como la llamaría tu tutora."],
+       ["Horario", "09:00 a 11:30", "Ayuda a cuadrar la ficha con tu jornada."],
+       ["Qué hice", "Recorrí las hileras 1 a 6 del sector 2. Revisé los goteros uno por uno, marqué 9 tapados y los limpié; cambié 2 que estaban rotos. Al final comprobé que el agua saliera en todos.", "Está en orden, dice dónde y cuánto (6 hileras, 9 goteros, 2 cambiados). Con eso tu tutora entiende lo que hiciste sin preguntarte."],
+       ["Qué aprendí", "Un gotero tapado se nota porque el suelo debajo está seco. La próxima vez revisaré primero las puntas de las hileras.", "Una cosa concreta y un cambio para la próxima vez. Esta parte alimenta tu informe final."],
+       ["Herramientas y protección", "Guantes, repuestos de goteros, sombrero y bloqueador.", "También cuenta como prevención de riesgos."],
+       ["Duda", "¿Cada cuánto conviene revisar los goteros en verano?", "Una duda real que tu tutora puede responder en la misma ficha."],
+       ["Plan y competencias", "Tarea 2: Regar y drenar · Prolijidad y resolución · Prevención de riesgos", "Marca solo lo que de verdad practicaste."],
+       ["Fotos", "Antes: goteros tapados. Durante: limpieza. Después: agua saliendo.", "Una foto de cada momento muestra tu trabajo mejor que una descripción. No fotografíes personas sin su permiso."]
+      ].forEach(function (x) { var d = el("div", "pr-it"); d.appendChild(el("b", null, x[0])); d.appendChild(el("p", null, x[1])); d.appendChild(el("span", "pr-ej", "Por qué sirve: " + x[2])); c.appendChild(d); });
+      c.appendChild(btn("pr-p", "Probar con una ficha de ensayo", function () { h.cerrar(); editarFicha(null, null, true); }));
+    }
+    function leccion(titulo, tipo, items) {
+      var d = el("details", "pr-ac"); d.appendChild(el("summary", null, titulo)); var u = el(tipo || "ul");
+      items.forEach(function (t) { u.appendChild(el("li", null, t)); }); d.appendChild(u); return d;
+    }
+
     var VISTAS = {
       inicio: function (c) {
         var d = diaHoy(), tr = d ? d.tramos || [] : [], ult = tr[tr.length - 1], en = ult && !ult.salida;
-        var h = el("section", "pr-hero"); h.appendChild(el("h1", null, "Hola, " + P.nombre));
+        var h = el("section", "pr-hero"); h.dataset.tour = "hero"; h.appendChild(el("h1", null, "Hola, " + P.nombre));
         h.appendChild(el("p", null, !ult ? "Aún no registras tu llegada." : en ? "En jornada desde las " + hora(ult.entrada) : "Saliste a las " + hora(ult.salida)));
         h.appendChild(el("div", "pr-big", dur(d ? minDia(d) : 0)));
-        h.appendChild(btn("pr-p", en ? "Me voy" : ult ? "Volví al campo" : "Llegué", function () { var b = this; b.disabled = true; marcar(en ? "out" : "in").then(pinta); }));
+        var bj = btn("pr-p", en ? "Me voy" : ult ? "Volví al campo" : "Llegué", function () { var b = this; b.disabled = true; marcar(en ? "out" : "in").then(pinta); }); bj.dataset.tour = "jornada"; h.appendChild(bj);
         if (!en) { h.appendChild(btn("pr-b", "Llegué, con mi ubicación", function () { conUbicacion(this); })); h.appendChild(el("p", "pr-n", "Toda llegada la aprueba tu tutora. Con ubicación solo se guarda si estabas dentro del campo, no tus coordenadas.")).style.color = "inherit"; }
         c.appendChild(h);
         var ahora = Date.now(), av = [];
@@ -302,13 +408,12 @@
           if (re) av.push("No entrar a " + cu.nombre + " hasta " + dia(fF.format(new Date(re))) + ", " + hora(re));
           if (co) av.push("No cosechar " + cu.nombre + " antes del " + dia(co));
         });
-        av.forEach(function (t) { c.appendChild(el("p", "pr-w", t)); });
-        var k = card("Hoy te toca"), th = D.tareas.filter(function (t) { return !t.propia && t.fecha === hoy(); });
+        av.forEach(function (t) { var w = el("p", "pr-w", t); w.dataset.tour = "avisos"; c.appendChild(w); });
+        var k = card("Hoy te toca"); k.dataset.tour = "hoy"; var th = D.tareas.filter(function (t) { return !t.propia && t.fecha === hoy(); });
         th.forEach(function (t) { k.appendChild(itemTarea(t)); }); if (!th.length) vacio(k, "Sin tareas asignadas para hoy.");
         var np = atrasadas().length; if (np) k.appendChild(btn("pr-b", "Ver pendientes (" + np + ")", function () { P.tab = "tareas"; P.seg = "pendientes"; pinta(); }));
-        c.appendChild(k); c.appendChild(btn("pr-p", "+ Anotar una actividad", function () { editarFicha(); }));
+        c.appendChild(k); var ba = btn("pr-p", "+ Anotar una actividad", function () { editarFicha(); }); ba.dataset.tour = "anotar"; c.appendChild(ba);
         var com = D.fichas.filter(function (f) { return f.estado === "cambios"; })[0]; if (com) { var x = card("Tu tutora comentó"); x.appendChild(itemFicha(com)); c.appendChild(x); }
-        c.appendChild(avance(D));
       },
       tareas: function (c) {
         c.appendChild(segmentos([["tareas", "Tareas"], ["pendientes", "Pendientes"]], P.seg, function (v) { P.seg = v; }));
@@ -329,14 +434,15 @@
       },
       cuaderno: function (c) {
         c.appendChild(btn("pr-p", "+ Nueva ficha", function () { editarFicha(); }));
+        c.appendChild(segmentos([["fichas", "Mis fichas"], ["plan", "Mi plan de práctica"]], P.cuad, function (v) { P.cuad = v; }));
+        if (P.cuad === "plan") { vistaPlan(c); return; }
         var sel = campo(c, "Mostrar", "sel", P.filtro, [["", "Todas las fichas"]].concat(Object.keys(ESTF).map(function (k) { return [k, ESTF[k]]; }))); sel.onchange = function () { P.filtro = sel.value; pinta(); };
         var k = card("Mis fichas"), l = D.fichas.filter(function (f) { return !P.filtro || f.estado === P.filtro; }); l.forEach(function (f) { k.appendChild(itemFicha(f)); }); if (!l.length) vacio(k, "Todavía no hay fichas."); c.appendChild(k);
-        var p = card("Mi plan de práctica"), n = coberturaPlan(D); p.appendChild(el("p", "pr-n", "Fichas enviadas por cada tarea del plan.")); PLAN.forEach(function (t, i) { p.appendChild(fila((i + 1) + ". " + t, String(n[i]))); }); c.appendChild(p);
       },
       horas: function (c) {
-        var r = resumen(D), d = diaHoy(); c.appendChild(avance(D));
-        var s = card("Esta semana"); s.appendChild(fila("Hoy", dur(d ? minDia(d) : 0))); s.appendChild(fila("Semana", dur(r.sem))); c.appendChild(s);
-        var k = card("Historial");
+        var d = diaHoy(); /* El total, lo que falta y el avance de la meta los ven solo la tutora y el dueño. */
+        var s = card("Hoy"); s.appendChild(fila("Tiempo de hoy", dur(d ? minDia(d) : 0))); c.appendChild(s);
+        var k = card("Historial"); k.dataset.tour = "historial";
         D.dias.forEach(function (x) {
           var e = el("div", "pr-it"), v = D.visados[x.fecha], m = minDia(x), ok = v && v.estado === "visado" && v.min === m, mal = abierto(x) && x.fecha < hoy();
           e.appendChild(el("span", "pr-tag " + (ok ? "ok" : mal || (v && v.estado === "observado") ? "al" : ""), ok ? "Aprobado" : mal ? "Falta salida" : v && v.estado === "observado" ? "Observado" : "Por aprobar"));
@@ -347,15 +453,23 @@
         if (D.sols.length) { var q = card("Mis solicitudes"); D.sols.slice(0, 10).forEach(function (x) { q.appendChild(fila(dia(x.fecha) + " " + x.entrada + "–" + x.salida, x.estado)); }); c.appendChild(q); }
       },
       guia: function (c) {
-        [["Tu día", ["Al empezar, toca «Llegué».", "Revisa «Hoy te toca» y los avisos de sectores.", "Anota cada labor en una ficha, con fotos de antes, durante y después.", "Para la colación toca «Me voy» y al volver «Volví al campo».", "Al terminar, toca «Me voy»."]],
-         ["Una buena ficha", ["Qué hiciste, dónde y con qué.", "Por qué se hace esa labor.", "Qué aprendiste y qué harías distinto.", "Marca las tareas del plan y las competencias."]],
-         ["Seguridad en terreno", ["No entres a un sector con aviso de reingreso.", "Usa la protección que corresponda a la labor.", "No manipules productos químicos ni maquinaria sin tu tutora.", "Ante un accidente o duda, detente y avisa."]]
-        ].forEach(function (s) { var k = card(s[0]), u = el("ul"); s[1].forEach(function (t) { u.appendChild(el("li", null, t)); }); k.appendChild(u); c.appendChild(k); });
-        var m = card("Mis horas"); m.appendChild(el("p", null, referencia(resumen(D).meta))); c.appendChild(m);
+        var k = card("Aprende usando la app"); k.appendChild(el("p", "pr-n", "Tres formas de aprender, de la más corta a la más práctica."));
+        k.appendChild(btn("pr-p", "Hacer el recorrido (2 min)", function () { recorrido(0); }));
+        k.appendChild(btn("pr-b", "Ver una ficha bien hecha", ejemploFicha));
+        k.appendChild(btn("pr-b", "Practicar con una ficha de ensayo", function () { editarFicha(null, null, true); })); c.appendChild(k);
+        var l = card("Lecciones cortas"); l.appendChild(el("p", "pr-n", "Toca el título para abrir.")); 
+        l.appendChild(leccion("1. Tu día, paso a paso", "ol", ["Al llegar, toca «Llegué».", "Mira los avisos en rojo y «Hoy te toca».", "Trabaja. Si puedes, saca fotos de antes, durante y después.", "Para la colación toca «Me voy» y, al volver, «Volví al campo».", "Antes de irte, anota cada labor en una ficha mientras la recuerdas.", "Al terminar, toca «Me voy»."]));
+        l.appendChild(leccion("2. Cómo llenar una ficha", "ol", ["Labor: el nombre de lo que hiciste.", "Qué hice: en orden, con dónde y cuánto. Es lo único obligatorio para enviar.", "Qué aprendí: una cosa concreta y qué harías distinto.", "Herramientas y protección: qué usaste y qué llevabas puesto.", "Dudas: lo que no entendiste. Tu tutora responde en la misma ficha.", "Marca las tareas del plan y las competencias que de verdad practicaste.", "Agrega fotos y toca «Enviar a mi tutora». Si no terminaste, «Guardar borrador»."]));
+        l.appendChild(leccion("3. Borrador, enviada y aprobada", "ul", ["Borrador: solo tú la ves. Puedes seguir editándola.", "Enviada: tu tutora la revisa.", "Con observaciones: tu tutora pidió cambios. Ábrela, léelos y corrígela.", "Aprobada: queda cerrada y cuenta para tu plan."]));
+        l.appendChild(leccion("4. Fotos que sirven para tu informe", "ul", ["Hasta 6 por ficha: antes, durante y después.", "Acércate al trabajo y evita el contraluz.", "Agrega un pie de foto corto: qué se ve y dónde.", "No fotografíes personas sin su permiso."]));
+        l.appendChild(leccion("5. Olvidé marcar mi llegada o mi salida", "ol", ["Entra a Horas.", "Toca «Pedir corrección» en ese día o «+ Pedir un día olvidado».", "Escribe la hora correcta de llegada y de salida, y el motivo.", "Tu tutora lo revisa y lo aprueba."]));
+        l.appendChild(leccion("6. Seguridad en terreno", "ul", ["No entres a un sector con aviso de reingreso.", "Usa la protección que corresponda a la labor.", "No manipules productos químicos ni maquinaria sin tu tutora.", "Ante un accidente o una duda, detente y avisa."]));
+        l.appendChild(leccion("7. Preguntas frecuentes", "ul", ["¿Quién ve mis fichas? Tu tutora y el dueño del campo.", "¿Quién aprueba mis días? Tu tutora: tú solo marcas llegada y salida.", "¿Y si no tengo señal? La app necesita señal para guardar. Anota en el teléfono y pasa la información a la ficha cuando vuelvas.", "¿Puedo editar una ficha enviada? Solo si tu tutora pidió cambios. Si no, pregúntale.", "¿Me equivoqué en una ficha de ensayo? Nada se guarda: puedes repetirla las veces que quieras."]));
+        c.appendChild(l);
         if (window.__salir) c.appendChild(btn("pr-b", "Cerrar sesión", function () { window.__salir(); }));
       }
     };
-    function segmentos(ops, act, fn) { var r = el("div", "pr-row pr-seg"); ops.forEach(function (o) { var b = btn("pr-b", o[1], function () { fn(o[0]); pinta(); }); b.setAttribute("aria-pressed", act === o[0] ? "true" : "false"); r.appendChild(b); }); return r; }
+    function segmentos(ops, act, fn) { var r = el("div", "pr-row pr-seg"); r.dataset.tour = "seg-" + ops[0][0]; ops.forEach(function (o) { var b = btn("pr-b", o[1], function () { fn(o[0]); pinta(); }); b.setAttribute("aria-pressed", act === o[0] ? "true" : "false"); r.appendChild(b); }); return r; }
     function pintaNombre(c) {
       var k = card("Bienvenido a tu práctica"), i = campo(k, "¿Cómo quieres que te llamemos?", "text", String(me.name || "").split(" ")[0]);
       k.appendChild(btn("pr-p", "Empezar", function () { var v = i.value.trim(); if (!v) { avisa("Escribe tu nombre."); return; } db.doc("equipo/" + uid).set({ nombre: v, email: email, creado: new Date().toISOString() }).catch(fallo); })); c.appendChild(k);
@@ -366,7 +480,8 @@
       var enfocado = document.activeElement && cuerpo.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
       if (!P.nombre) { if (enfocado) return; cuerpo.replaceChildren(); nav.hidden = true; pintaNombre(cuerpo); return; }
       nav.hidden = false; nav.replaceChildren();
-      [["inicio", "Inicio"], ["tareas", "Tareas"], ["cuaderno", "Cuaderno"], ["horas", "Horas"], ["guia", "Guía"]].forEach(function (t) { var b = btn(null, t[1], function () { P.tab = t[0]; pinta(); window.scrollTo(0, 0); }); if (P.tab === t[0]) b.setAttribute("aria-current", "page"); nav.appendChild(b); });
+      if (!P.tourVisto) { P.tourVisto = true; if (!recorridoHecho()) setTimeout(function () { recorrido(0); }, 700); }
+      [["inicio", "Inicio"], ["tareas", "Tareas"], ["cuaderno", "Cuaderno"], ["horas", "Horas"], ["guia", "Guía"]].forEach(function (t) { var b = btn(null, t[1], function () { P.tab = t[0]; pinta(); window.scrollTo(0, 0); }); b.dataset.tour = "nav-" + t[0]; if (P.tab === t[0]) b.setAttribute("aria-current", "page"); nav.appendChild(b); });
       var y = window.scrollY, f = document.createDocumentFragment(); VISTAS[P.tab](f); cuerpo.replaceChildren(f); if (vista === P.tab) window.scrollTo(0, y); vista = P.tab;
     }
     setInterval(function () { if (P.tab === "inicio" || P.tab === "horas") pinta(); }, 30000);

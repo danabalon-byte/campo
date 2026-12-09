@@ -12482,7 +12482,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
         S.eqQuit = S.eqQuit || {};
         s.docs.forEach(function(d){
           var id = d.id; if (d.data().quitada){ S.eqQuit[id] = Object.assign({}, d.data(), { id: id }); delete S.team[id]; pfReset(); return; } delete S.eqQuit[id]; var t = S.team[id] || (S.team[id] = { dias: [] }); t.nombre = d.data().nombre; t.email = d.data().email || ""; t.apodo = d.data().apodo || ""; t.registrada = !!d.data().registrada; t.oficial = !!d.data().oficial; t.nac = d.data().nac || ""; t.pedirDatos = !!d.data().pedirDatos; t.datosTs = d.data().datosTs || ""; pfReset();
-          if (!S.subs[id]) S.subs[id] = db.collection("asistencia/" + id + "/dias").orderBy("fecha", "desc").limit(S.owner ? 70 : 14).onSnapshot(function(q){
+          if (!S.subs[id]) S.subs[id] = db.collection("asistencia/" + id + "/dias").orderBy("fecha", "desc").limit(90).onSnapshot(function(q){
             t.dias = q.docs.map(function(x){ return x.data(); }); render();
           }, function(){});
         });

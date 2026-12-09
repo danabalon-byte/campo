@@ -135,6 +135,13 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isOwner() || (isMember() && request.resource.data.get('estado', null) != 'anulada');
     }
+    // Papelera: cada borrado deja una copia (quién, cuándo, ruta y datos). La crea cualquiera del equipo al borrar; la leen y restauran las administradoras; solo el dueño la vacía (copias de más de 30 días).
+    match /papelera/{d} {
+      allow read: if isAdmin();
+      allow create: if isMember() && request.resource.data.keys().hasAll(['ruta', 'datos', 'ts']);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'restauradoPor', 'restauradoTs']);
+      allow delete: if isOwner();
+    }
     // Libreta de ideas y recordatorios del equipo.
     match /ideas/{d} { allow read, write: if isMember(); }
     // Trabajos: una encargada solo puede crear con rev "pendiente" (o sin rev) y no puede cambiar la revisión; la autoriza el dueño.

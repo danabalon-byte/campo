@@ -94,6 +94,14 @@ p{margin:0}
 .alarma .al-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .alarma button{min-height:48px;border-radius:12px;border:0;padding:0 16px;font-weight:800;background:#fff;color:#8f1d14}
 .alarma button.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.aviso1{background:#8a4b00;color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px;box-shadow:0 0 0 3px #f1d29b}
+.aviso1 .al-k{font-weight:800;letter-spacing:.02em;font-size:.8rem}
+.aviso1 p{color:#fff;margin:8px 0 0;font-size:1.15rem;line-height:1.4}
+.aviso1 p.av-m{font-size:.9rem;margin-top:6px}
+.aviso1 .al-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.aviso1 button{min-height:52px;border-radius:12px;border:0;padding:0 16px;font-weight:800;font-size:1rem;background:#fff;color:#6b3a00}
+.aviso1 button.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+
 .chip.info{background:var(--water-bg); color:var(--water)}
 .who .chip{white-space:nowrap; flex-shrink:0}
 /* botones */
@@ -4367,6 +4375,106 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     try { await pfUp("config/alertasLeidas", (function(){ var o = {}; o[k] = rec; return o; })()); toast("Lectura confirmada"); }
     catch (e){ toast("Quedó confirmada solo en este equipo. Revisa tu señal."); }
   }
+  /* ---- Mensaje de primer nivel: Diego escribe a una persona y le aparece arriba en Inicio apenas marca su llegada.
+     Solo desaparece con doble confirmación («Ya lo leí» y luego «Enviar confirmación»); al confirmar, Diego recibe un aviso.
+     Se guarda en asistencia/{uid}/mensajes (las reglas actuales ya lo permiten: lo escribe el dueño y lo lee y confirma la persona). ---- */
+  var MSG_BORRADOR = "Yoli, no coseches limones hasta que te confirme, es posible que no pueda viajar a Santiago y no los podría llevar.";
+  function msgPend(){
+    var hy = fecha(), loc = S.msgLocal || {};
+    return (S.misMsgs || []).filter(function(m){ return m.estado === "pendiente" && !loc[m.id] && (!m.vence || m.vence >= hy); }).sort(function(a, b){ return String(a.ts) < String(b.ts) ? -1 : 1; });
+  }
+  function msgNodo(m){
+    var b = el("section", "aviso1"); b.setAttribute("role", "alert"); b.setAttribute("data-msg", m.id);
+    b.appendChild(el("div", "al-k", "AVISO DE " + String(m.de || "Diego").toUpperCase() + " · NIVEL 1"));
+    b.appendChild(el("p", null, m.texto || ""));
+    b.appendChild(el("p", "av-m", (m.de || "Diego") + " · " + fmtD2(fecha(new Date(m.ts))) + " " + hora(m.ts)));
+    var armado = !!(S.msgArm && S.msgArm[m.id]), bs = el("div", "al-b");
+    if (!armado){
+      var b1 = el("button", null, "Ya lo leí"); b1.type = "button"; b1.onclick = function(){ S.msgArm = S.msgArm || {}; S.msgArm[m.id] = true; render(); }; bs.appendChild(b1);
+    } else {
+      b.appendChild(el("p", "av-m", "Al enviar la confirmación, " + (m.de || "Diego") + " recibe tu lectura y este aviso desaparece."));
+      var b2 = el("button", null, "Enviar confirmación"); b2.type = "button"; b2.onclick = function(){ msgConfirma(m); }; bs.appendChild(b2);
+      var b3 = el("button", "sec", "Volver"); b3.type = "button"; b3.onclick = function(){ if (S.msgArm) delete S.msgArm[m.id]; render(); }; bs.appendChild(b3);
+    }
+    b.appendChild(bs); return b;
+  }
+  function msgNodos(){
+    var out = [];
+    try {
+      if (!S.uid || !S.dias) return out;
+      if (estado(S.dias, Date.now()).st === "none") return out;
+      msgPend().forEach(function(m){ out.push(msgNodo(m)); });
+    } catch (e){}
+    return out;
+  }
+  async function msgConfirma(m){
+    S.msgLocal = S.msgLocal || {}; S.msgLocal[m.id] = true; if (S.msgArm) delete S.msgArm[m.id]; render();
+    var ahora = new Date().toISOString();
+    try {
+      await S.db.doc("asistencia/" + S.uid + "/mensajes/" + m.id).update({ estado: "confirmado", confTs: ahora, confPor: S.nombre || "" });
+      try { avisar("mensaje", (hyNombre() || S.nombre || "Alguien") + " leyó y confirmó tu mensaje a las " + hora(ahora) + ": " + String(m.texto || "").slice(0, 160)); } catch (e1){}
+      toast("Confirmación enviada a " + (m.de || "Diego"));
+    } catch (e){ delete S.msgLocal[m.id]; render(); toast("No se pudo enviar. Revisa tu señal e intenta de nuevo."); }
+  }
+  function msgOwnerSync(){
+    if (!S.owner || !S.db || !S.uid) return;
+    S.msgSubs = S.msgSubs || {}; S.msgEq = S.msgEq || {};
+    Object.keys(auPersonas()).forEach(function(id){
+      if (S.msgSubs[id]) return; S.msgSubs[id] = 1;
+      try { S.db.collection("asistencia/" + id + "/mensajes").onSnapshot(function(q){ S.msgEq[id] = q.docs.map(function(d){ return Object.assign({}, d.data(), { id: d.id }); }); render(); }, function(){ S.msgSubs[id] = 2; }); } catch (e){ S.msgSubs[id] = 2; }
+    });
+  }
+  function msgAlertasDueno(out){
+    if (!S.owner) return; var per = auPersonas();
+    Object.keys(S.msgEq || {}).forEach(function(uid){
+      (S.msgEq[uid] || []).filter(function(m){ return m.estado === "confirmado" && !m.vistoDueno; }).forEach(function(m){
+        out.push({ sev: 2, titulo: (per[uid] || "Alguien").split(" ")[0] + " confirmó tu mensaje", lineas: [["pm", "Leído", "a las " + hora(m.confTs) + " · " + String(m.texto || "").slice(0, 90)]],
+          acciones: [{ txt: "Entendido", pri: true, aria: "Marcar la confirmación de lectura como vista", fn: function(){ S.db.doc("asistencia/" + uid + "/mensajes/" + m.id).update({ vistoDueno: true }).catch(function(){ toast("No se pudo guardar. Revisa tu señal."); }); } }],
+          ir: function(){ S.screen = "personal"; render(); } });
+      });
+    });
+  }
+  function buildMensajes(){
+    var c = el("section", "card sect"); c.id = "msgCard"; c.appendChild(el("h2", null, "Mensaje de primer nivel"));
+    c.appendChild(el("p", "sub", "Le aparece arriba en Inicio apenas marque su llegada y solo desaparece con doble confirmación. Tú recibes el aviso cuando lo confirma."));
+    var per = auPersonas(), ids = Object.keys(per);
+    var lb = el("label", null, "Para"); lb.setAttribute("for", "msgPara"); c.appendChild(lb);
+    var sel = el("select"); sel.id = "msgPara";
+    ids.forEach(function(id){ var o = el("option", null, per[id] + (id === S.uid ? " (yo, para probar)" : "")); o.value = id; sel.appendChild(o); });
+    if (!S.msgPara){ var pre = ids.filter(function(id){ return id !== S.uid && /yolanda|yoli/i.test(per[id]); })[0]; if (pre) S.msgPara = pre; }
+    if (S.msgPara && per[S.msgPara]) sel.value = S.msgPara;
+    sel.onchange = function(){ S.msgPara = sel.value; }; c.appendChild(sel);
+    var lt = el("label", null, "Mensaje"); lt.setAttribute("for", "msgTxt"); c.appendChild(lt);
+    var ta = el("textarea"); ta.id = "msgTxt"; ta.maxLength = 400;
+    var usado = false; try { usado = localStorage.getItem("msgBorradorUsado") === "1"; } catch (e0){}
+    if (S.msgTxt == null) S.msgTxt = usado ? "" : MSG_BORRADOR;
+    ta.value = S.msgTxt; ta.oninput = function(){ S.msgTxt = ta.value; }; c.appendChild(ta);
+    var bt = el("button", "primary", "Enviar mensaje"); bt.type = "button"; var armed = false;
+    bt.onclick = async function(){
+      var txt = String(ta.value || "").trim(), para = sel.value;
+      if (!para){ toast("Elige a quién."); return; } if (!txt){ toast("Escribe el mensaje."); return; }
+      if (!armed){ armed = true; bt.textContent = "Toca otra vez para enviar"; setTimeout(function(){ armed = false; bt.textContent = "Enviar mensaje"; }, 4000); return; }
+      bt.disabled = true;
+      try {
+        await S.db.collection("asistencia/" + para + "/mensajes").add({ texto: txt, de: (S.nombre || "Diego").split(" ")[0], deUid: S.uid, ts: new Date().toISOString(), estado: "pendiente", vence: addDays(fecha(), 7) });
+        try { localStorage.setItem("msgBorradorUsado", "1"); } catch (e1){}
+        S.msgTxt = ""; toast("Mensaje enviado a " + (per[para] || "la persona").split(" ")[0]); render();
+      } catch (e){ toast("No se pudo enviar. Revisa tu señal e intenta de nuevo."); }
+      bt.disabled = false;
+    };
+    c.appendChild(bt);
+    var lista = []; Object.keys(S.msgEq || {}).forEach(function(uid){ (S.msgEq[uid] || []).forEach(function(m){ lista.push({ uid: uid, m: m }); }); });
+    lista.sort(function(a, b){ return String(a.m.ts) < String(b.m.ts) ? 1 : -1; });
+    lista.slice(0, 5).forEach(function(x){
+      var m = x.m, bx = el("div", "asg"), wo = el("div", "who"); wo.appendChild(el("b", null, (per[x.uid] || "").split(" ")[0] || "—"));
+      var est = m.estado === "confirmado" ? "Confirmado a las " + hora(m.confTs) : m.estado === "retirado" ? "Retirado" : "Esperando confirmación";
+      wo.appendChild(el("span", "chip " + (m.estado === "confirmado" ? "ok" : "idle"), est)); bx.appendChild(wo);
+      bx.appendChild(el("p", "sub", fmtD2(fecha(new Date(m.ts))) + " · " + String(m.texto || "").slice(0, 120)));
+      if (m.estado === "pendiente"){ var rb = el("button", "small", "Retirar"); rb.type = "button"; rb.onclick = function(){ S.db.doc("asistencia/" + x.uid + "/mensajes/" + m.id).update({ estado: "retirado", retiradoTs: new Date().toISOString() }).then(function(){ toast("Mensaje retirado"); }).catch(function(){ toast("No se pudo retirar."); }); }; bx.appendChild(rb); }
+      c.appendChild(bx);
+    });
+    return c;
+  }
   function alarmaNodo(){
     var a = alarmaDef(); if (!a) return null;
     var b = el("section", "alarma"); b.id = "alarmaDef"; b.setAttribute("role", "alert");
@@ -4464,6 +4572,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       var np2 = nPend(); if (np2) out.push({ sev: 4, titulo: np2 === 1 ? "1 permiso por aprobar" : np2 + " permisos por aprobar", lineas: [["pm", "Permisos", "esperan tu respuesta"]], acciones: [], ir: function(){ S.screen = "permisos"; render(); } });
       var nc = S.consultas.filter(function(x){ return !x.resuelta; }).length; if (nc) out.push({ sev: 4, titulo: nc === 1 ? "1 consulta sin resolver" : nc + " consultas sin resolver", lineas: [["pm", "Consultas", "del equipo"]], acciones: [], ir: function(){ var c = $("consCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); } });
     }
+    try { msgAlertasDueno(out); } catch (e9){}
     return out.sort(function(a, b){ return a.sev - b.sev; });
   }
   function buildNav(){
@@ -5987,6 +6096,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var hl = buildHoyLista(); if (hl) f.appendChild(hl);
     var hp = buildPendientes(); if (hp) f.appendChild(hp);
     var al = alertasHome(); var amN = alarmaNodo(); if (amN) f.insertBefore(amN, f.firstChild);
+    msgNodos().reverse().forEach(function(n){ f.insertBefore(n, f.firstChild); });
     if (al.length){
       var sevMax = al.reduce(function(m, z){ return Math.min(m, z.sev); }, 9);
       var ab = el("section", "alerta-campo " + (sevMax <= 1 ? "" : sevMax === 2 ? "suave" : sevMax === 3 ? "info" : "neutra")); ab.id = "alertasCard"; ab.setAttribute("role", "alert");
@@ -10849,6 +10959,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var f = document.createDocumentFragment(); var tp0 = tarjetaPractica(); if (tp0) f.appendChild(tp0);
     f.appendChild(ph("personal"));
     var hoyP = fecha();
+    if (S.owner){ try { f.appendChild(buildMensajes()); } catch (e7){} }
     if (S.owner){
       var nPen = nPend(); if (nPen){
         var rq = el("section", "card sect prio"); rq.appendChild(el("h2", null, "Requiere tu respuesta"));
@@ -11957,7 +12068,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function ccCard(tit, cuenta){ var c = el("section", "card sect"), h = el("h2", null, tit); if (cuenta != null) h.appendChild(el("span", "c", String(cuenta))); c.appendChild(h); return c; }
   var CC_K = { aplic: ["Aplicar", "lem"], riego: ["Riego", "wat"], trabajo: ["Trabajo", "ok"], otra: ["Tarea", "idle"], perm: ["Permiso", "idle"] };
   function buildCentro(){
-    var hy = fecha(), root = el("div", "cc"); var amC = alarmaNodo(); if (amC) root.appendChild(amC);
+    var hy = fecha(), root = el("div", "cc"); msgNodos().forEach(function(n){ root.appendChild(n); }); var amC = alarmaNodo(); if (amC) root.appendChild(amC);
     var al = alertasHome(), ev = eventosDia(hy).filter(function(e){ return !e.nc; }), porHacer = ev.filter(function(e){ return !e.hecho; });
     var porAut = nPend() + S.trabajos.filter(function(t){ return t.rev === "pendiente"; }).length + S.cosechas.filter(function(c){ return c.rev === "pendiente"; }).length, nSt = alertasStock().length;
     var hero = el("div", "cc-hero"), hl = el("div"); hl.appendChild(el("small", null, etiquetaLarga(hy).replace(/^./, function(c){ return c.toUpperCase(); })));
@@ -12645,6 +12756,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     return sec;
   }
   function render(){
+    try { msgOwnerSync(); } catch (e8){}
     dtRevisa(); gfArranca();
     try { if ($("pfSheet") && !$("pfSheet").hidden && !(document.activeElement && document.activeElement.tagName === "INPUT" && $("pfSheet").contains(document.activeElement))) pfRender(); } catch (e0){}
     pcSync();
@@ -12792,6 +12904,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     db.collection("asistencia/" + S.uid + "/dias").orderBy("fecha", "desc").limit(31).onSnapshot(function(s){
       S.okDias = true; S.dias = s.docs.map(function(d){ return d.data(); }); render();
     }, function(){ S.okDias = true; render(); });
+    db.collection("asistencia/" + S.uid + "/mensajes").onSnapshot(function(s){ S.misMsgs = s.docs.map(function(d){ return Object.assign({}, d.data(), { id: d.id }); }); render(); }, function(){});
     db.doc("config/asesor").onSnapshot(function(s){ S.asesor = s.exists ? s.data() : {}; cpRepinta(); if (S.screen === "cosecha") render(); }, function(){});
     db.doc("config/riegoFactor").onSnapshot(function(s){ S.rgFac = s.exists ? s.data() : null; if (S.screen === "riego" || S.screen === "panel") render(); }, function(){});
     db.doc("config/alertasLeidas").onSnapshot(function(s){ S.alLeidas = s.exists ? s.data() : {}; render(); }, function(){});

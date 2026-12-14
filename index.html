@@ -2303,6 +2303,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
 <script src="seed.js"></script>
 <script src="demo.js"></script>
 <script src="app-bundle.js"></script>
+<script src="m2-guia.js"></script>
+<script src="m2.js"></script>
 <script src="practica.js"></script>
 <script>
 (function(){
@@ -2805,6 +2807,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 95, f: "2026-12-14", t: "Manejo del M2 para el practicante", d: "Quien está en práctica tiene un menú nuevo, «M2», para las labores de metro cuadrado del limonar. Al entrar, primero debe leer la guía hasta el final y confirmar que la leyó. Luego elige un cuartel en el plano, inicia la faena con un reloj, anota la hora en que cierra y vuelve a dejar en automático el dial de la válvula, registra caracoles, chupones, observaciones y fotos, y avisa a Yoli o a Diego al terminar. La encargada y el dueño ven el informe, con el riego perdido de 1 h 30 min por faena, en la tutoría de «Mi practicante»." },
     { v: 94, f: "2026-12-09", t: "Estaciones y sectores en la guía del programador", d: "La guía «Cómo programar el riego» ahora confirma que las estaciones 1 a 4 del programador son los sectores 1 a 4 de nogal, la 5 es el vivero y la 6 el limón.", g: "Cómo programar el riego" },
     { v: 93, f: "2026-12-09", t: "Limón y nogales en la guía del programador", d: "La guía «Cómo programar el riego» ahora indica que el paso manual de la matriz de limones se cierra siempre al terminar y debe estar cerrado antes de regar los nogales; que el limón riega 1,5 h diarias y que la estación 5 es el vivero.", g: "Cómo programar el riego" },
     { v: 92, f: "2026-12-09", t: "Riego manual en la guía del programador", d: "La guía «Cómo programar el riego» ahora explica el riego manual: mantener ► más de 3 segundos, elegir la estación y darle tiempo (un solo uso). Es la forma de regar el limón (estación 6) después de abrir el paso manual de la matriz.", g: "Cómo programar el riego" },

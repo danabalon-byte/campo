@@ -4,6 +4,12 @@
    Riego perdido: el riego programado de limones es de 1,5 h; cada faena con la válvula cerrada suma 90 min. */
 (function () {
   "use strict";
+  /* Enlace directo de la demo (?demo=practicante&m2): solo vista de practicante, sin selector de perfiles (a prueba de versiones en caché) */
+  try {
+    if (/[?&]demo=practicante(&|$)/.test(location.search) && /[?&]m2(=|&|$)/.test(location.search)) {
+      var sd = document.createElement("style"); sd.textContent = "#demoSw{display:none!important}"; (document.head || document.documentElement).appendChild(sd);
+    }
+  } catch (e) { }
   var ORDEN = [3, 2, 4, 1, 5];
   var ARB = { 1: 87, 2: 44, 3: 22, 4: 63, 5: 109 };      /* árboles por cuartel, según los registros del campo */
   var HIL = { 1: 5, 2: 4, 3: 4, 4: 5, 5: 6 };            /* hileras por cuartel */

@@ -186,7 +186,8 @@
         f.appendChild(c);
       });
     }
-    document.body.insertBefore(f, document.body.firstChild);
+    /* Enlace directo al menú M2 del practicante (?demo=practicante&m2): solo vista de practicante, sin selector de perfiles */
+    if (!(elegido === "practicante" && /[?&]m2(=|&|$)/.test(location.search))) document.body.insertBefore(f, document.body.firstChild);
     document.body.insertBefore(b, document.body.firstChild);
   }
   function selector() {

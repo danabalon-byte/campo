@@ -168,7 +168,7 @@
   async function iniciar(db, user) {
     estilos(); document.body.classList.add("pr-on");
     var uid = await user.id(), me = await user.me(), email = String(me.email || "").toLowerCase();
-    var P = { tab: "inicio", seg: "tareas", agenda: "dia", cuad: "fichas", planAb: {}, compAb: {}, nombre: null, cuarteles: [], aplic: [], perim: null, filtro: "" }, D = {};
+    var P = { tab: (/[?&]m2(=|&|$)/.test(location.search) ? "m2" : "inicio"), seg: "tareas", agenda: "dia", cuad: "fichas", planAb: {}, compAb: {}, nombre: null, cuarteles: [], aplic: [], perim: null, filtro: "" }, D = {};
     var raiz = el("main"); raiz.id = "pr"; document.body.appendChild(raiz);
     var nav = el("nav"); nav.id = "prNav"; nav.setAttribute("aria-label", "Secciones"); raiz.appendChild(nav);
     var cuerpo = el("div", "pr-c"); raiz.appendChild(cuerpo);
@@ -507,7 +507,7 @@
       var enfocado = document.activeElement && cuerpo.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
       if (!P.nombre) { if (enfocado) return; cuerpo.replaceChildren(); nav.hidden = true; pintaNombre(cuerpo); return; }
       nav.hidden = false; nav.replaceChildren();
-      if (!P.tourVisto) { P.tourVisto = true; if (!recorridoHecho()) setTimeout(function () { recorrido(0); }, 700); }
+      if (!P.tourVisto) { P.tourVisto = true; if (!recorridoHecho() && !/[?&]m2(=|&|$)/.test(location.search)) setTimeout(function () { recorrido(0); }, 700); }
       [["inicio", "Inicio"], ["tareas", "Tareas"], ["cuaderno", "Cuaderno"], ["horas", "Horas"], ["m2", "M2"], ["guia", "Guía"]].forEach(function (t) { var b = btn(null, t[1], function () { P.tab = t[0]; pinta(); window.scrollTo(0, 0); }); b.dataset.tour = "nav-" + t[0]; if (P.tab === t[0]) b.setAttribute("aria-current", "page"); nav.appendChild(b); });
       if (P.tab === "m2" && enfocado) return;
       var y = window.scrollY, f = document.createDocumentFragment(); VISTAS[P.tab](f); cuerpo.replaceChildren(f); if (vista === P.tab) window.scrollTo(0, y); vista = P.tab;

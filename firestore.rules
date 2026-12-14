@@ -54,6 +54,20 @@ service cloud.firestore {
         allow create: if esPropio(uid) && request.resource.data.data.size() < 400000;
         allow delete: if isOwner();   // v86b: una foto guardada ya no la borra quien la subió
       }
+      // Manejo del M2 (limonar): una faena por día y cuartel; cerrada («terminada») ya no la edita quien la escribió.
+      match /m2/{d} {
+        allow read: if isAdmin() || esPropio(uid);
+        allow write: if isAdmin();
+        allow create: if esPropio(uid) && request.resource.data.estado in ['en_curso', 'medias', 'terminada']
+          && request.resource.data.keys().hasOnly(['fecha', 'cuartel', 'cuartelId', 'cuartelNombre', 'estado', 'tramos', 'iniTs', 'finTs', 'pasos', 'hilera', 'cnt', 'caracoles', 'chupones', 'obs', 'fotos', 'dialCerrado', 'dialAuto', 'avisoA', 'riegoPerdidoMin', 'por', 'ts', 'actualizadoTs']);
+        allow update: if esPropio(uid) && resource.data.estado != 'terminada' && request.resource.data.estado in ['en_curso', 'medias', 'terminada']
+          && request.resource.data.keys().hasOnly(['fecha', 'cuartel', 'cuartelId', 'cuartelNombre', 'estado', 'tramos', 'iniTs', 'finTs', 'pasos', 'hilera', 'cnt', 'caracoles', 'chupones', 'obs', 'fotos', 'dialCerrado', 'dialAuto', 'avisoA', 'riegoPerdidoMin', 'por', 'ts', 'actualizadoTs']);
+      }
+      // Confirmación de lectura de la guía del M2.
+      match /m2lectura/{d} {
+        allow read: if isAdmin() || esPropio(uid);
+        allow create, update: if esPropio(uid) && request.resource.data.keys().hasOnly(['version', 'ts', 'nombre']);
+      }
       match /solicitudes/{d} {
         allow read: if isAdmin() || esPropio(uid);
         allow create: if esPropio(uid) && request.resource.data.estado == 'pendiente';

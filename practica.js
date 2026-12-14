@@ -57,7 +57,7 @@
       ".pr-tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--idle-bg);color:var(--idle-fg);justify-self:start}.pr-tag.ok{background:var(--ok-bg);color:var(--ok-fg)}.pr-tag.al{background:var(--alert-bg);color:var(--alert)}" +
       ".pr-row{display:flex;gap:8px;flex-wrap:wrap}.pr-row>button{flex:1 1 130px}" +
       ".pr-bar{height:14px;border-radius:9px;background:var(--surface-2);overflow:hidden;position:relative}.pr-bar i{position:absolute;inset:0 auto 0 0;background:var(--lemon);opacity:.45}.pr-bar i+i{background:var(--accent);opacity:1}" +
-      "#prNav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}" +
+      "#prNav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}" +
       "#prNav button{min-height:56px;min-width:0;padding:6px 1px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:14px !important}#prNav button[aria-current=page]{background:var(--ok-bg);color:var(--ok-fg);font-weight:700}" +
       ".pr-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:700}" +
       ".pr-ov{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}.pr-ov>div{max-width:540px;margin:0 auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}" +
@@ -117,15 +117,19 @@
   }
 
   /* ---------- datos de una práctica ---------- */
+  /* Utilidades que comparte con el módulo del M2 (m2.js). */
+  var H = { el: el, btn: btn, card: card, fila: fila, campo: campo, hojaNueva: hojaNueva, comprimir: comprimir, foto: foto, verFotos: verFotos, avisa: avisa, fallo: fallo, hoy: hoy, hora: hora, dia: dia };
   function escuchar(db, uid, D, cambio) {
     var base = "practica/" + uid, off = [];
-    D.dias = []; D.tareas = []; D.fichas = []; D.visados = {}; D.sols = []; D.meta = null;
+    D.dias = []; D.tareas = []; D.fichas = []; D.visados = {}; D.sols = []; D.meta = null; D.m2 = []; D.m2lec = null; D.m2lecListo = false;
     function col(path, fn) { off.push(db.collection(path).onSnapshot(function (s) { fn(lista(s)); cambio(); }, function () {})); }
     col("asistencia/" + uid + "/dias", function (l) { D.dias = l.sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; }); });
     col(base + "/tareas", function (l) { D.tareas = l.sort(function (a, b) { return (a.fecha || "9") < (b.fecha || "9") ? -1 : 1; }); });
     col(base + "/fichas", function (l) { D.fichas = l.sort(function (a, b) { return (a.fecha + a.ts) < (b.fecha + b.ts) ? 1 : -1; }); });
     col(base + "/visados", function (l) { D.visados = {}; l.forEach(function (v) { D.visados[v.id] = v; }); });
     col(base + "/solicitudes", function (l) { D.sols = l.sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }); });
+    col(base + "/m2", function (l) { D.m2 = l.sort(function (a, b) { return (a.fecha + (a.ts || "")) < (b.fecha + (b.ts || "")) ? 1 : -1; }); });
+    off.push(db.doc(base + "/m2lectura/guia").onSnapshot(function (s) { D.m2lec = s.exists ? s.data() : null; D.m2lecListo = true; cambio(); }, function () { D.m2lecListo = true; cambio(); }));
     off.push(db.doc(base + "/ajustes/meta").onSnapshot(function (s) { D.meta = s.exists ? s.data() : null; cambio(); }, function () {}));
     return off;
   }
@@ -470,6 +474,10 @@
         if (!D.dias.length) vacio(k, "Todavía no hay jornadas."); k.appendChild(btn("pr-b", "+ Pedir un día olvidado", function () { pedirCorreccion(); })); c.appendChild(k);
         if (D.sols.length) { var q = card("Mis solicitudes"); D.sols.slice(0, 10).forEach(function (x) { q.appendChild(fila(dia(x.fecha) + " " + x.entrada + "–" + x.salida, x.estado)); }); c.appendChild(q); }
       },
+      m2: function (c) {
+        if (window.M2) window.M2.vista(c, { db: db, uid: uid, nombre: P.nombre, D: D, P: P, pinta: pinta, h: H });
+        else c.appendChild(el("p", "pr-n", "Cargando el menú M2…"));
+      },
       guia: function (c) {
         var k = card("Aprende usando la app"); k.appendChild(el("p", "pr-n", "Tres formas de aprender, de la más corta a la más práctica."));
         k.appendChild(btn("pr-p", "Hacer el recorrido (2 min)", function () { recorrido(0); }));
@@ -500,7 +508,8 @@
       if (!P.nombre) { if (enfocado) return; cuerpo.replaceChildren(); nav.hidden = true; pintaNombre(cuerpo); return; }
       nav.hidden = false; nav.replaceChildren();
       if (!P.tourVisto) { P.tourVisto = true; if (!recorridoHecho()) setTimeout(function () { recorrido(0); }, 700); }
-      [["inicio", "Inicio"], ["tareas", "Tareas"], ["cuaderno", "Cuaderno"], ["horas", "Horas"], ["guia", "Guía"]].forEach(function (t) { var b = btn(null, t[1], function () { P.tab = t[0]; pinta(); window.scrollTo(0, 0); }); b.dataset.tour = "nav-" + t[0]; if (P.tab === t[0]) b.setAttribute("aria-current", "page"); nav.appendChild(b); });
+      [["inicio", "Inicio"], ["tareas", "Tareas"], ["cuaderno", "Cuaderno"], ["horas", "Horas"], ["m2", "M2"], ["guia", "Guía"]].forEach(function (t) { var b = btn(null, t[1], function () { P.tab = t[0]; pinta(); window.scrollTo(0, 0); }); b.dataset.tour = "nav-" + t[0]; if (P.tab === t[0]) b.setAttribute("aria-current", "page"); nav.appendChild(b); });
+      if (P.tab === "m2" && enfocado) return;
       var y = window.scrollY, f = document.createDocumentFragment(); VISTAS[P.tab](f); cuerpo.replaceChildren(f); if (vista === P.tab) window.scrollTo(0, y); vista = P.tab;
     }
     setInterval(function () { if (P.tab === "inicio" || P.tab === "horas") pinta(); }, 30000);
@@ -528,6 +537,7 @@
       k.appendChild(el("span", "pr-tag " + (abierto(d) ? "ok" : ""), abierto(d) ? "En el campo" : "Fuera de jornada"));
       k.appendChild(fila("Hoy · semana", dur(d ? minDia(d) : 0) + " · " + dur(r.sem))); k.appendChild(fila("Avance", dur(r.reg) + " de " + r.meta + " h (" + dur(r.ok) + " aprobadas)"));
       var np = porAprobar(D).length + D.sols.filter(function (s) { return s.estado === "pendiente"; }).length, nf = D.fichas.filter(function (x) { return x.estado === "enviada" || (x.duda && !x.respuesta && x.estado !== "borrador"); }).length;
+      if (window.M2) { var m2r = window.M2.resumen(D); k.appendChild(fila("Manejo del M2", m2r.curso ? "En curso: Cuartel " + m2r.curso.cuartel : m2r.n + " faenas · riego perdido " + window.M2.hm(m2r.riego))); }
       k.appendChild(fila("Por revisar", np + " de horas · " + nf + " fichas o dudas"));
       k.appendChild(btn("pr-p", "Abrir tutoría", function () { T.abierta = { id: g.id, h: hojaNueva("Tutoría · " + g.nombre) }; panel(); }));
       f.appendChild(k);
@@ -578,6 +588,7 @@
     });
     if (!pa.length) h.appendChild(el("p", "pr-n", "Todo revisado."));
     c.appendChild(h);
+    if (window.M2) window.M2.panel(c, g, D, H, db);
     var fi = card("Fichas");
     D.fichas.filter(function (x) { return x.estado !== "borrador"; }).forEach(function (x) { var e = el("div", "pr-it"); e.appendChild(tagFicha(x)); e.appendChild(el("b", null, x.titulo)); e.appendChild(el("span", "pr-n", dia(x.fecha) + " · " + (x.fotos || []).length + " fotos" + (x.duda && !x.respuesta ? " · tiene una duda" : ""))); e.appendChild(btn("pr-b", "Revisar", function () { revisar(g, x); })); fi.appendChild(e); });
     if (fi.children.length === 1) fi.appendChild(el("p", "pr-n", "Sin fichas enviadas."));

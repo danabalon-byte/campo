@@ -284,6 +284,8 @@
     k.appendChild(h.fila("Guía del M2", r.lec && r.lec.version === window.M2_GUIA_VERSION ? "leída el " + h.dia(String(r.lec.ts || "").slice(0, 10)) : "sin confirmar"));
     k.appendChild(h.fila("Faenas · riego perdido", r.n + " · " + hm(r.riego)));
     k.appendChild(h.el("p", "pr-n", "El riego perdido es 1 h 30 min por faena con el dial cerrado. Esa suma sirve para programar el riego extra."));
+    var lk = h.el("a", "pr-b", "Ver cómo lo ve Chris (demo)"); lk.href = "?demo=practicante&m2"; lk.target = "_blank"; lk.rel = "noopener"; lk.style.cssText = "display:block;text-align:center;text-decoration:none;margin:8px 0";
+    k.appendChild(lk); k.appendChild(h.el("p", "pr-n", "Abre en el navegador la guía y el menú M2 con datos de ejemplo (SIMULADO); no toca los datos reales de Chris."));
     if (r.curso) k.appendChild(h.el("p", "pr-w", "En curso: Cuartel " + r.curso.cuartel + " desde las " + fh(h, r.curso.iniTs) + (r.curso.dialCerrado && !r.curso.dialAuto ? ", dial cerrado desde las " + fh(h, r.curso.dialCerrado) : "")));
     (D.m2 || []).forEach(function (f) {
       var e = h.el("div", "pr-it"); e.appendChild(h.el("b", null, "Cuartel " + f.cuartel + " · " + h.dia(f.fecha) + " · " + (f.estado === "terminada" ? "terminado" : f.estado === "medias" ? "a medias" : "en curso")));

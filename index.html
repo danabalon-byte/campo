@@ -101,6 +101,8 @@ p{margin:0}
 .aviso1 .al-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .aviso1 button{min-height:52px;border-radius:12px;border:0;padding:0 16px;font-weight:800;font-size:1rem;background:#fff;color:#6b3a00}
 .aviso1 button.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.aviso1.sello{padding:12px 16px}
+.aviso1.sello p{font-size:1rem}
 
 .chip.info{background:var(--water-bg); color:var(--water)}
 .who .chip{white-space:nowrap; flex-shrink:0}
@@ -1707,6 +1709,18 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     <button id="asCancel">Cancelar</button></div>
   </div>
 </div>
+<div class="sheet" id="msgSheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
+    <h2 id="msgTitle">Mensaje de primer nivel</h2>
+<div class="sbody">
+    <p class="sub">Le aparece arriba en Inicio apenas marque su llegada y solo desaparece cuando confirma que lo leyó. Tú recibes el aviso de lectura. Dura 7 días si no lo confirma.</p>
+    <div class="field"><label for="msgPara">Para</label><select id="msgPara"></select></div>
+    <div class="field"><label for="msgTxt">Mensaje</label><textarea id="msgTxt" maxlength="400" placeholder="Ej: Yoli, hoy riega primero los limones"></textarea><p class="note" id="msgCuenta">0 de 400</p></div>
+</div>
+<div class="sfoot">    <button class="primary" id="msgOk">Enviar mensaje</button>
+    <button id="msgCancel">Cancelar</button></div>
+  </div>
+</div>
 <div class="sheet" id="cnSheet" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="cnTitle">
     <h2 id="cnTitle">Cuéntale a Diego</h2>
@@ -2694,7 +2708,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 98;
+  var GUIA_V = 99;
   var GUIA = [
     ["Horario de los trabajos", "Al registrar o corregir un trabajo, escribe la hora de inicio y la de término (08:50:00, o solo 0850). La duración se calcula sola y se muestra como hh:mm:ss.", 98, ""],
     ["Fotos en los trabajos", "Al «Registrar trabajo» o al usar «Corregir», toca «Agregar fotos» y elige hasta 4. En los registros aparecen con «Ver fotos». El aviso de un riego o de una cosecha ahora dice además el día en que se regó o cosechó.", 96, ""],
@@ -2780,6 +2794,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["Ventas y precio final", "En «Cosecha», la pestaña «Ventas» solo la ves tú. «Registrar venta» pide comprador, kilos y precio de la nuez con cáscara, de la pulpa mariposa y de la pulpa resto: calcula el IVA, descuenta el costo de partir y muestra el neto final y si convenía partir. «Tarifas de partir» guarda lo que cuesta cada kilo de pulpa. «Marcar pagada» cierra una venta pendiente. Si una venta lleva 30 días sin pagarse, aparece un aviso en «Inicio».", 16, "owner"],
     ["Modo escritorio", "En un computador con pantalla ancha (desde 1100 px) la app cambia sola a un modo de escritorio solo para ti: barra lateral con todas las secciones, y un Centro de control con lo que necesita tu decisión, lo que toca hoy, el estado de cada sector, los medidores y la bodega. Con Control+K (o ⌘K) buscas una sección y con Option más un número (⌥1 a ⌥0) saltas a ella. Si achicas la ventana, vuelve a la vista de teléfono. En el teléfono no cambia nada.", 18, "owner"],
     ["Responder mensajes", "En «Inicio», «Consultas del equipo»: toca un mensaje para desplegarlo y responde con un toque («Recibido, lo reviso», «Ya quedó resuelto», «Buena idea, la anoto»…) o con «Escribir otra respuesta…». Hay unos segundos para «Deshacer». «Buena idea, la anoto» también agrega la idea a «Ideas» en «Agenda». Quien escribió ve tu respuesta en «Inicio» con un aviso hasta que toque «Entendido».", 25, "owner"],
+    ["Mensaje para Yoli", "En «Inicio», el módulo «Mensaje para Yoli» (solo tú) abre una ventana: eliges a quién, escribes hasta 400 letras y tocas «Enviar mensaje» dos veces. Cuando esa persona marque su llegada, el mensaje aparece arriba en «Inicio» y solo desaparece cuando ella toca «Ya lo leí» y luego «Enviar confirmación». Tú recibes un aviso de lectura en «Inicio». En «Personal» ves los últimos mensajes y puedes tocar «Retirar» uno que aún no leyó. Si no lo confirma en 7 días, queda como «Venció sin confirmar».", 99, "owner"],
+    ["Mensajes de Diego", "Si Diego te dejó un mensaje, antes de marcar tu llegada ves un aviso café en «Inicio» y un número en el botón «Inicio». Toca «Llegué» y el mensaje aparece arriba: léelo, toca «Ya lo leí» y luego «Enviar confirmación». Solo entonces desaparece y Diego sabe que lo leíste.", 99, ""],
     ["Ver las respuestas de Diego", "Cuando Diego responde a un mensaje que enviaste con «Tengo un problema o una idea», en «Inicio» aparece «Respuesta de Diego» y un número en el botón «Inicio». Toca «Entendido» cuando la hayas leído. Tus mensajes anteriores quedan en «Mis mensajes».", 25, ""],
     ["Corregir horarios", "Si olvidaste registrar la salida, en «Inicio» → «Mi semana» → «Ver horarios» toca «Corregir salida» (o «Corregir» en cualquier día), o «+ Agregar un día olvidado». Puedes ajustar varios tramos del día; la app sugiere la hora de tu última actividad. Al abrir la app también te pregunta por una salida pendiente de los últimos 7 días. Diego lo guarda directo; si eres otra persona, la corrección se envía a Diego y cuenta cuando la aprueba. Si el día suma más de 14 horas, te pide confirmar. Los días sin salida no cuentan horas hasta corregirlos.", 24, ""],
     ["No llegó hoy", "En «Permisos» (y en «Personal», junto a cada persona) toca «No llegó hoy»: eliges a la persona y el día, marcas si avisó o no avisó, escribes la justificación y ves cuántas ausencias lleva este año y cuántos días libres le quedan. Después decides si descuenta de esos días, no descuenta, lo decides después o lo dejas como «Adeudados» (queda a tu favor). En «Personal», «Editar» fija los días en que debe llegar y su hora de ingreso (Yolanda: lunes a viernes, 08:00). Si en un día esperado no marca su llegada y no hay permiso ni ausencia, en «Inicio» aparece «¿Hoy no llegó a trabajar…?» con «No llegó» o «Sí llegó».", 24, "owner"],
@@ -2816,6 +2832,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 99, f: "2026-12-23", t: "Mensaje para Yoli en Inicio", d: "Nuevo módulo «Mensaje para Yoli» en «Inicio» para dejarle un mensaje que le aparece arriba cuando marca su llegada, con doble confirmación de lectura. Antes de marcar la llegada ella ve un aviso de que tiene un mensaje.", g: "Mensaje para Yoli" },
+    { v: 99, f: "2026-12-23", t: "Mensajes de Diego", d: "Si Diego te deja un mensaje, ves un aviso en «Inicio» antes de marcar tu llegada y el texto completo apenas la marcas. Confirma la lectura con «Ya lo leí» y «Enviar confirmación».", g: "Mensajes de Diego" },
     { v: 98, f: "2026-12-23", t: "Hora de inicio y término", d: "Los trabajos se anotan con hora de inicio y de término; la duración se calcula sola.", g: "Horario de los trabajos" },
     { v: 97, f: "2026-12-23", t: "Duración en minutos", d: "Los trabajos se anotan y se muestran en horas y minutos, y en Registros se ve quién hizo cada uno.", g: "Horario de los trabajos" },
     { v: 96, f: "2026-12-23", t: "Fotos en los trabajos", d: "Ahora puedes agregar hasta 4 fotos al registrar o corregir un trabajo. El aviso de un riego o de una cosecha dice además el día en que se hizo.", g: "Fotos en los trabajos" },
@@ -4393,7 +4411,6 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* ---- Mensaje de primer nivel: Diego escribe a una persona y le aparece arriba en Inicio apenas marca su llegada.
      Solo desaparece con doble confirmación («Ya lo leí» y luego «Enviar confirmación»); al confirmar, Diego recibe un aviso.
      Se guarda en asistencia/{uid}/mensajes (las reglas actuales ya lo permiten: lo escribe el dueño y lo lee y confirma la persona). ---- */
-  var MSG_BORRADOR = "Yoli, no coseches limones hasta que te confirme, es posible que no pueda viajar a Santiago y no los podría llevar.";
   function msgPend(){
     var hy = fecha(), loc = S.msgLocal || {};
     return (S.misMsgs || []).filter(function(m){ return m.estado === "pendiente" && !loc[m.id] && (!m.vence || m.vence >= hy); }).sort(function(a, b){ return String(a.ts) < String(b.ts) ? -1 : 1; });
@@ -4449,40 +4466,57 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       });
     });
   }
+  function msgVencido(m){ return m.estado === "pendiente" && m.vence && m.vence < fecha(); }
+  function msgNombreDest(){
+    var per = auPersonas(), ids = Object.keys(per).filter(function(id){ return id !== S.uid && /yolanda|yoli/i.test(per[id]); });
+    return ids.length ? { id: ids[0], corto: String(per[ids[0]]).split(" ")[0] } : null;
+  }
+  function msgEnviadosPend(){
+    var n = 0; Object.keys(S.msgEq || {}).forEach(function(u){ (S.msgEq[u] || []).forEach(function(m){ if (m.estado === "pendiente" && !msgVencido(m)) n++; }); }); return n;
+  }
+  /* Antes de «Llegué»: señal de que hay mensaje (sin el texto); el texto sale al marcar la llegada. */
+  function msgSello(){
+    try {
+      if (!S.uid || !S.dias || estado(S.dias, Date.now()).st !== "none") return null;
+      var pend = msgPend(); if (!pend.length) return null;
+      var de = String(pend[0].de || "Diego"), b = el("section", "aviso1 sello"); b.setAttribute("role", "status");
+      b.appendChild(el("div", "al-k", (pend.length === 1 ? "TIENES UN MENSAJE" : "TIENES " + pend.length + " MENSAJES") + " DE " + de.toUpperCase()));
+      b.appendChild(el("p", null, "Se abre cuando marques tu llegada. Toca «Llegué» para leerlo."));
+      return b;
+    } catch (e){ return null; }
+  }
+  function abrirMsg(){
+    var per = auPersonas(), ids = Object.keys(per), sel = $("msgPara"); sel.replaceChildren();
+    ids.forEach(function(id){ var o = el("option", null, per[id] + (id === S.uid ? " (yo, para probar)" : "")); o.value = id; sel.appendChild(o); });
+    var d = msgNombreDest(); if (!S.msgPara && d) S.msgPara = d.id;
+    if (S.msgPara && per[S.msgPara]) sel.value = S.msgPara;
+    $("msgTxt").value = S.msgTxt || ""; $("msgCuenta").textContent = ($("msgTxt").value.length) + " de 400";
+    $("msgOk").textContent = "Enviar mensaje"; $("msgOk").disabled = false; $("msgSheet").hidden = false; $("msgTxt").focus();
+  }
+  var msgArmT = null;
+  $("msgPara").onchange = function(){ S.msgPara = $("msgPara").value; };
+  $("msgTxt").oninput = function(){ S.msgTxt = $("msgTxt").value; $("msgCuenta").textContent = $("msgTxt").value.length + " de 400"; };
+  $("msgCancel").onclick = function(){ $("msgSheet").hidden = true; clearTimeout(msgArmT); delete $("msgOk").dataset.arm; };
+  $("msgOk").onclick = async function(){
+    var bt = $("msgOk"), txt = String($("msgTxt").value || "").trim(), para = $("msgPara").value, per = auPersonas();
+    if (!para){ toast("Elige a quién."); return; } if (txt.length < 2){ toast("Escribe el mensaje."); return; }
+    if (!bt.dataset.arm){ bt.dataset.arm = "1"; bt.textContent = "Toca otra vez para enviar"; msgArmT = setTimeout(function(){ delete bt.dataset.arm; bt.textContent = "Enviar mensaje"; }, 4000); return; }
+    clearTimeout(msgArmT); delete bt.dataset.arm; bt.disabled = true;
+    try {
+      await S.db.collection("asistencia/" + para + "/mensajes").add({ texto: txt, de: (S.nombre || "Diego").split(" ")[0], deUid: S.uid, ts: new Date().toISOString(), estado: "pendiente", vence: addDays(fecha(), 7) });
+      S.msgTxt = ""; $("msgSheet").hidden = true; toast("Mensaje enviado a " + (per[para] || "la persona").split(" ")[0]); render();
+    } catch (e){ toast("No se pudo enviar. Revisa tu señal e intenta de nuevo."); bt.textContent = "Enviar mensaje"; }
+    bt.disabled = false;
+  };
   function buildMensajes(){
     var c = el("section", "card sect"); c.id = "msgCard"; c.appendChild(el("h2", null, "Mensaje de primer nivel"));
     c.appendChild(el("p", "sub", "Le aparece arriba en Inicio apenas marque su llegada y solo desaparece con doble confirmación. Tú recibes el aviso cuando lo confirma."));
-    var per = auPersonas(), ids = Object.keys(per);
-    var lb = el("label", null, "Para"); lb.setAttribute("for", "msgPara"); c.appendChild(lb);
-    var sel = el("select"); sel.id = "msgPara";
-    ids.forEach(function(id){ var o = el("option", null, per[id] + (id === S.uid ? " (yo, para probar)" : "")); o.value = id; sel.appendChild(o); });
-    if (!S.msgPara){ var pre = ids.filter(function(id){ return id !== S.uid && /yolanda|yoli/i.test(per[id]); })[0]; if (pre) S.msgPara = pre; }
-    if (S.msgPara && per[S.msgPara]) sel.value = S.msgPara;
-    sel.onchange = function(){ S.msgPara = sel.value; }; c.appendChild(sel);
-    var lt = el("label", null, "Mensaje"); lt.setAttribute("for", "msgTxt"); c.appendChild(lt);
-    var ta = el("textarea"); ta.id = "msgTxt"; ta.maxLength = 400;
-    var usado = false; try { usado = localStorage.getItem("msgBorradorUsado") === "1"; } catch (e0){}
-    if (S.msgTxt == null) S.msgTxt = usado ? "" : MSG_BORRADOR;
-    ta.value = S.msgTxt; ta.oninput = function(){ S.msgTxt = ta.value; }; c.appendChild(ta);
-    var bt = el("button", "primary", "Enviar mensaje"); bt.type = "button"; var armed = false;
-    bt.onclick = async function(){
-      var txt = String(ta.value || "").trim(), para = sel.value;
-      if (!para){ toast("Elige a quién."); return; } if (!txt){ toast("Escribe el mensaje."); return; }
-      if (!armed){ armed = true; bt.textContent = "Toca otra vez para enviar"; setTimeout(function(){ armed = false; bt.textContent = "Enviar mensaje"; }, 4000); return; }
-      bt.disabled = true;
-      try {
-        await S.db.collection("asistencia/" + para + "/mensajes").add({ texto: txt, de: (S.nombre || "Diego").split(" ")[0], deUid: S.uid, ts: new Date().toISOString(), estado: "pendiente", vence: addDays(fecha(), 7) });
-        try { localStorage.setItem("msgBorradorUsado", "1"); } catch (e1){}
-        S.msgTxt = ""; toast("Mensaje enviado a " + (per[para] || "la persona").split(" ")[0]); render();
-      } catch (e){ toast("No se pudo enviar. Revisa tu señal e intenta de nuevo."); }
-      bt.disabled = false;
-    };
-    c.appendChild(bt);
+    var per = auPersonas(), bn = el("button", "primary", "Escribir mensaje"); bn.type = "button"; bn.onclick = abrirMsg; c.appendChild(bn);
     var lista = []; Object.keys(S.msgEq || {}).forEach(function(uid){ (S.msgEq[uid] || []).forEach(function(m){ lista.push({ uid: uid, m: m }); }); });
     lista.sort(function(a, b){ return String(a.m.ts) < String(b.m.ts) ? 1 : -1; });
     lista.slice(0, 5).forEach(function(x){
       var m = x.m, bx = el("div", "asg"), wo = el("div", "who"); wo.appendChild(el("b", null, (per[x.uid] || "").split(" ")[0] || "—"));
-      var est = m.estado === "confirmado" ? "Confirmado a las " + hora(m.confTs) : m.estado === "retirado" ? "Retirado" : "Esperando confirmación";
+      var ven = msgVencido(m), est = m.estado === "confirmado" ? "Confirmado a las " + hora(m.confTs) : m.estado === "retirado" ? "Retirado" : ven ? "Venció sin confirmar" : "Esperando confirmación";
       wo.appendChild(el("span", "chip " + (m.estado === "confirmado" ? "ok" : "idle"), est)); bx.appendChild(wo);
       bx.appendChild(el("p", "sub", fmtD2(fecha(new Date(m.ts))) + " · " + String(m.texto || "").slice(0, 120)));
       if (m.estado === "pendiente"){ var rb = el("button", "small", "Retirar"); rb.type = "button"; rb.onclick = function(){ S.db.doc("asistencia/" + x.uid + "/mensajes/" + m.id).update({ estado: "retirado", retiradoTs: new Date().toISOString() }).then(function(){ toast("Mensaje retirado"); }).catch(function(){ toast("No se pudo retirar."); }); }; bx.appendChild(rb); }
@@ -4600,7 +4634,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       var b = el("button"); b.dataset.s = x[0]; b.type = "button"; if (cur === x[0]) b.setAttribute("aria-current", "page");
       var w = el("span", "ni nb"); w.appendChild(ico(iconKey(x[0])));
       if (x[0] === "aplic" && np){ w.appendChild(el("i", null, String(np))); }
-      if (x[0] === "home"){ var nrp = respNuevas().length; if (nrp){ w.appendChild(el("i", null, String(nrp))); b.setAttribute("aria-label", "Inicio, " + nrp + (nrp === 1 ? " respuesta nueva" : " respuestas nuevas")); } }
+      if (x[0] === "home"){ var nrp = respNuevas().length + msgPend().length; if (nrp){ w.appendChild(el("i", null, String(nrp))); b.setAttribute("aria-label", "Inicio, " + nrp + (nrp === 1 ? " mensaje nuevo" : " mensajes nuevos")); } }
       if (x[0] === "riego"){ var nr = riegosAtrasados().length; if (nr){ b.classList.add("hay-azul"); w.appendChild(el("i", null, String(nr))); b.setAttribute("aria-label", "Riego, " + nr + (nr === 1 ? " atrasado" : " atrasados")); } }
       var avc = x[0] === "campo" ? avisosCampo() : []; if (avc.length){ b.classList.add(avc.some(function(z){ return z.rein; }) ? "hay-alerta" : "hay-aviso"); w.appendChild(el("i", null, String(avc.length))); b.setAttribute("aria-label", "Campo, " + avc.length + (avc.length === 1 ? " sector con aviso" : " sectores con aviso")); }
       b.appendChild(w); b.appendChild(el("span", null, x[1]));
@@ -6112,6 +6146,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var hp = buildPendientes(); if (hp) f.appendChild(hp);
     var al = alertasHome(); var amN = alarmaNodo(); if (amN) f.insertBefore(amN, f.firstChild);
     msgNodos().reverse().forEach(function(n){ f.insertBefore(n, f.firstChild); });
+    var msl = msgSello(); if (msl) f.insertBefore(msl, f.firstChild);
     if (al.length){
       var sevMax = al.reduce(function(m, z){ return Math.min(m, z.sev); }, 9);
       var ab = el("section", "alerta-campo " + (sevMax <= 1 ? "" : sevMax === 2 ? "suave" : sevMax === 3 ? "info" : "neutra")); ab.id = "alertasCard"; ab.setAttribute("role", "alert");
@@ -6167,18 +6202,19 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (S.manager) mods.unshift(["personal", "Personal", enCampo ? enCampo + (enCampo === 1 ? " persona en el campo" : " personas en el campo") : "Quién trabaja hoy y qué función cumple"]);
     if (S.manager){ var nMl = medPendientes().length; mods.push(["medidores", "Medidores", nMl ? nMl + (nMl === 1 ? " lectura por anotar" : " lecturas por anotar") : "Pozo, tablero eléctrico y más"]); }
     if (S.manager){ var nCo = cosAct(cosTemp()).length, kgCo = 0; cosAct(cosTemp()).forEach(function(c){ kgCo += Number(c.kg) || 0; }); mods.push(["cosecha", "Cosecha", nCo ? nf(kgCo, 0) + " kg registrados esta temporada" : "Kilos por sector y temporada"]); }
+    if (S.owner){ var mdt = msgNombreDest(), mnp = msgEnviadosPend(); mods.push(["mensaje", "Mensaje para " + (mdt ? mdt.corto : "el equipo"), mnp ? mnp + (mnp === 1 ? " esperando que lo lea" : " esperando que los lean") : "Le sale al marcar su llegada"]); }
     mods.push(["consulta", "Tengo un problema o una idea", "Cuéntaselo a Diego"]);
     var av = avisosCampo();
     var tiles = el("section", "sect"); tiles.appendChild(el("h2", null, "Módulos"));
     var g = el("div", "tiles");
     mods.forEach(function(t){
       var b = el("button", "tile"); b.dataset.m = t[0]; b.type = "button";
-      var ti = el("span", "ti"); ti.appendChild(ico(t[0])); b.appendChild(ti);
+      var ti = el("span", "ti"); ti.appendChild(ico(t[0] === "mensaje" ? "consulta" : t[0])); b.appendChild(ti);
       b.appendChild(el("b", null, t[1])); b.appendChild(el("small", null, t[2]));
       if (t[0] === "campo" && av.length){ b.classList.add("tile-alerta"); }
       if (t[0] === "riego" && riegosAtrasados().length){ b.classList.add("tile-azul"); }
-      if (t[0] === "personal" || t[0] === "permisos" || t[0] === "horarios" || t[0] === "legal" || t[0] === "terceros" || t[0] === "medidores" || t[0] === "cosecha" || t[0] === "consulta") b.classList.add("wide");
-      b.onclick = t[0] === "consulta" ? abrirConsulta : function(){ S.screen = t[0]; render(); };
+      if (t[0] === "personal" || t[0] === "permisos" || t[0] === "horarios" || t[0] === "legal" || t[0] === "terceros" || t[0] === "medidores" || t[0] === "cosecha" || t[0] === "consulta" || t[0] === "mensaje") b.classList.add("wide");
+      b.onclick = t[0] === "consulta" ? abrirConsulta : t[0] === "mensaje" ? abrirMsg : function(){ S.screen = t[0]; render(); };
       g.appendChild(b);
     });
     tiles.appendChild(g); f.appendChild(tiles);

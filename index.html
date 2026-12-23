@@ -12298,6 +12298,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var ests = {}; todas.forEach(function(r){ if (r.chip) ests[r.chip[0]] = 1; });
     if (Object.keys(ests).length) ctl.appendChild(mkSel("rgEst", "Estado", S.rgEst, Object.keys(ests).map(function(x){ return { value: x, label: x }; }), function(v){ S.rgEst = v; }));
     ctl.appendChild(el("span", "sp")); ctl.appendChild(el("span", "note", filas.length + (filas.length === 1 ? " registro" : " registros")));
+    if (tab === "trabajos" && !S.noWrite){ var bn = el("button", "primary", "Registrar trabajo"); bn.type = "button"; bn.onclick = function(){ abrirTrabajo(); }; ctl.appendChild(bn); }
     var bx = el("button", null, "Exportar CSV"); bx.type = "button"; bx.onclick = function(){ if (!filas.length){ toast("No hay registros que exportar."); return; } rgCsv(tab, filas); }; ctl.appendChild(bx);
     var bp = el("button", null, "Imprimir"); bp.type = "button"; bp.onclick = function(){ window.print(); }; ctl.appendChild(bp);
     f.appendChild(ctl);
@@ -12327,6 +12328,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       if (editable){ var td0 = el("td"), cb = el("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", "Seleccionar " + r.c[0] + ", " + r.c[r.c.length - 2]); cb.checked = !!rgPick[r.col + "/" + r.id]; cb.disabled = !!r.fijo; cb.onchange = function(){ if (cb.checked) rgPick[r.col + "/" + r.id] = true; else delete rgPick[r.col + "/" + r.id]; rgQuit = false; render(); }; td0.appendChild(cb); tr.appendChild(td0); }
       r.c.forEach(function(v, i){ var td = el("td", RG_COLS[tab][i] && /Horas|Kilos|Agua/.test(RG_COLS[tab][i]) ? "num" : null); if (i === 0) td.style.fontWeight = "700"; if (r.chip && i === r.c.length - 1) td.appendChild(el("span", "chip " + r.chip[1], v)); else td.textContent = v; tr.appendChild(td); });
       tbl.appendChild(tr);
+      if (tab === "trabajos" && !S.noWrite){
+        var ce = el("button", "link", "Corregir"); ce.type = "button"; ce.onclick = function(){ var t = S.trabajos.filter(function(x){ return x.id === r.id; })[0]; if (t) abrirTrabajo(t); };
+        tr.cells[editable ? 1 : 0].appendChild(ce);
+      }
       if (r.fotos && r.fotos.length){
         var vf = el("button", "link", rgFotoAb === r.id ? "Ocultar fotos" : "Ver fotos (" + r.fotos.length + ")"); vf.type = "button"; vf.onclick = function(){ rgFotoAb = rgFotoAb === r.id ? "" : r.id; render(); };
         tr.cells[editable ? 1 : 0].appendChild(vf);

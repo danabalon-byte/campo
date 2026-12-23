@@ -1653,8 +1653,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     <div class="field"><label for="trAct">¿Qué se hizo?</label><select id="trAct"></select></div>
     <div class="field"><label for="trSector">¿Dónde?</label><select id="trSector"></select></div>
     <div class="note warn" id="trMod" hidden role="status"><span id="trModT"></span> <button type="button" class="small" id="trModIr"></button></div>
-    <div class="field"><label for="trHoras">Duración: horas</label><input type="text" id="trHoras" inputmode="numeric" maxlength="2" placeholder="0"></div>
-    <div class="field"><label for="trMin">Duración: minutos</label><input type="text" id="trMin" inputmode="numeric" maxlength="4" placeholder="Ej: 10"></div>
+    <div class="field"><label for="trIni">Hora de inicio (hh:mm:ss)</label><input type="text" id="trIni" autocomplete="off" maxlength="8" placeholder="Ej: 08:50:00 o 0850"></div>
+    <div class="field"><label for="trFin">Hora de término (hh:mm:ss)</label><input type="text" id="trFin" autocomplete="off" maxlength="8" placeholder="Ej: 09:00:00 o 0900"></div>
+    <p class="note" id="trDurVista" role="status"></p>
     <div class="field" id="trListaF" hidden><label id="trListaL">Quiénes trabajaron</label><div class="gt" id="trLista" role="group" aria-labelledby="trListaL"></div></div>
     <div class="field"><label for="trQuienes" id="trQuienesL">Quiénes trabajaron (opcional)</label><input type="text" id="trQuienes" maxlength="80" placeholder="Ej: Yolanda y Juan"></div>
     <div class="field"><label for="trMaq">Máquina usada</label><select id="trMaq"></select></div>
@@ -2693,9 +2694,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 97;
+  var GUIA_V = 98;
   var GUIA = [
-    ["Duración de los trabajos", "Al registrar o corregir un trabajo, escribe las horas y los minutos que duró (10 minutos: deja las horas vacías). En Registros, «Quién» muestra a quien hizo el trabajo.", 97, ""],
+    ["Horario de los trabajos", "Al registrar o corregir un trabajo, escribe la hora de inicio y la de término (08:50:00, o solo 0850). La duración se calcula sola y se muestra como hh:mm:ss.", 98, ""],
     ["Fotos en los trabajos", "Al «Registrar trabajo» o al usar «Corregir», toca «Agregar fotos» y elige hasta 4. En los registros aparecen con «Ver fotos». El aviso de un riego o de una cosecha ahora dice además el día en que se regó o cosechó.", 96, ""],
     ["Programa de trabajo de Chris", "El programa de trabajo de Chris para el limonar (labores de metro cuadrado, semana del 14 al 18 de diciembre) ya está publicado. Para verlo como lo ve él: en «Inicio» abre la tarjeta «Mi practicante», entra a la tutoría de Christofer y toca «Ver cómo lo ve Chris (demo)». Se abre en el navegador, con datos de ejemplo: primero la guía, que debe leer y confirmar, y luego el menú M2. En la misma tutoría verás sus faenas, el riego perdido (1 h 30 min por faena) y las fotos.", 95, "manager"],
     ["Bienvenida", "Esta app sirve para anotar lo que pasa en el campo: cuándo llegas, qué trabajo hiciste, qué aplicaste y cuánto regaste. Todo se guarda solo y Diego lo ve.", 1, ""],
@@ -2815,7 +2816,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
-    { v: 97, f: "2026-12-23", t: "Duración en minutos", d: "Los trabajos se anotan y se muestran en horas y minutos, y en Registros se ve quién hizo cada uno.", g: "Duración de los trabajos" },
+    { v: 98, f: "2026-12-23", t: "Hora de inicio y término", d: "Los trabajos se anotan con hora de inicio y de término; la duración se calcula sola.", g: "Horario de los trabajos" },
+    { v: 97, f: "2026-12-23", t: "Duración en minutos", d: "Los trabajos se anotan y se muestran en horas y minutos, y en Registros se ve quién hizo cada uno.", g: "Horario de los trabajos" },
     { v: 96, f: "2026-12-23", t: "Fotos en los trabajos", d: "Ahora puedes agregar hasta 4 fotos al registrar o corregir un trabajo. El aviso de un riego o de una cosecha dice además el día en que se hizo.", g: "Fotos en los trabajos" },
     { v: 95, f: "2026-12-14", t: "Programa de trabajo de Chris publicado", d: "El programa de trabajo de Chris para el limonar (labores de metro cuadrado, semana del 14 al 18 de diciembre) ya está publicado en la app, con una guía que debe leer antes de empezar. Puedes verlo como lo ve él: en «Inicio» → «Mi practicante» → tutoría de Christofer → «Ver cómo lo ve Chris (demo)». Ahí mismo verás después sus faenas, el riego perdido y las fotos.", g: "Programa de trabajo de Chris" },
     { v: 94, f: "2026-12-09", t: "Estaciones y sectores en la guía del programador", d: "La guía «Cómo programar el riego» ahora confirma que las estaciones 1 a 4 del programador son los sectores 1 a 4 de nogal, la 5 es el vivero y la 6 el limón.", g: "Cómo programar el riego" },
@@ -10408,8 +10410,24 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     });
     return out.sort(function(a, b){ return a.dias - b.dias; });
   }
-  /* Duración de un trabajo (se guarda en horas): «10 min», «1 h», «1 h 30 min». */
-  function trDur(h){ var m = Math.round((h || 0) * 60), a = Math.floor(m / 60), b = m % 60; return a ? a + " h" + (b ? " " + b + " min" : "") : b + " min"; }
+  /* Trabajos: se anotan inicio y término; la duración (guardada en horas) se muestra como hh:mm:ss. */
+  function trDos(n){ return (n < 10 ? "0" : "") + n; }
+  function trDur(h){ var x = Math.round((h || 0) * 3600); return trDos(Math.floor(x / 3600)) + ":" + trDos(Math.floor(x / 60) % 60) + ":" + trDos(x % 60); }
+  /* Acepta 8:50, 08:50:00, 8.50, 850 o 085000 y devuelve «08:50:00»; null si no es una hora. */
+  function trHora(v){
+    v = String(v || "").trim(); var p;
+    if (/^\d{1,2}[:.]\d{2}([:.]\d{2})?$/.test(v)) p = v.split(/[:.]/);
+    else if (/^\d{3,6}$/.test(v)){ var d = v.length % 2 ? "0" + v : v; p = [d.slice(0, 2), d.slice(2, 4), d.slice(4, 6)]; }
+    else return null;
+    var h = Number(p[0]), m = Number(p[1]), q = Number(p[2] || 0);
+    return h < 24 && m < 60 && q < 60 ? trDos(h) + ":" + trDos(m) + ":" + trDos(q) : null;
+  }
+  function trSeg(x){ var p = x.split(":"); return p[0] * 3600 + p[1] * 60 + Number(p[2]); }
+  /* Si el término es menor que el inicio, el trabajo pasó de medianoche. */
+  function trEntre(a, b){ return ((trSeg(b) - trSeg(a) + 86400) % 86400) / 3600; }
+  function trHorario(t){ return t.ini && t.fin ? t.ini + " a " + t.fin : ""; }
+  function trVista(){ var a = trHora($("trIni").value), b = trHora($("trFin").value), h = a && b ? trEntre(a, b) : 0; $("trDurVista").textContent = h ? "Duración: " + trDur(h) + (trSeg(b) < trSeg(a) ? " (termina al día siguiente)" : "") : ""; }
+  $("trIni").oninput = trVista; $("trFin").oninput = trVista;
   function trVale(t){ return t.rev !== "pendiente" && t.rev !== "no"; }
   var trG = [], trSel = {};
   function pintaTrLista(){
@@ -10481,26 +10499,34 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     trEd = t && t.id ? t : null;
     fill($("trAct"), ACT); fill($("trMaq"), MAQ);
     fill($("trSector"), [{ value: "", label: "Todo el campo" }].concat(sectoresOrden().map(function(c){ return { value: c.id, label: c.nombre }; })));
-    $("trHoras").value = ""; $("trMin").value = ""; $("trQuienes").value = ""; $("trDetalle").value = "";
+    $("trIni").value = ""; $("trFin").value = ""; trVista(); $("trQuienes").value = ""; $("trDetalle").value = "";
     $("trTitle").textContent = trEd ? "Corregir trabajo" : "Registrar trabajo"; $("trOk").textContent = trEd ? "Guardar cambios" : "Guardar trabajo";
     $("trFechaF").hidden = !trEd; $("trFecha").max = fecha(); trDup = false;
     trFotos = (trEd && trEd.fotoIds || []).map(function(id){ return { id: id }; }); pintaTrFotos();
     if (trEd){
       $("trFecha").value = trEd.fecha || fecha(); $("trAct").value = trEd.actividad || "Otra"; $("trSector").value = trEd.sectorId || ""; $("trMaq").value = trEd.maquina || "Sin máquina";
-      var mt = Math.round((trEd.horas || 0) * 60); $("trHoras").value = mt >= 60 ? String(Math.floor(mt / 60)) : ""; $("trMin").value = String(mt % 60); $("trQuienes").value = trEd.quienes || ""; $("trDetalle").value = trEd.detalle || "";
+      $("trIni").value = trEd.ini || ""; $("trFin").value = trEd.fin || ""; trVista(); $("trQuienes").value = trEd.quienes || ""; $("trDetalle").value = trEd.detalle || "";
       trG = []; trSel = {}; $("trListaF").hidden = true; $("trQuienesL").textContent = "Quiénes trabajaron (opcional)"; pintaTrLista(); trModulo();
-      $("trSheet").hidden = false; $("trHoras").focus(); return;
+      $("trSheet").hidden = false; $("trIni").focus(); return;
     }
     trG = S.manager ? gente() : []; trSel = {}; $("trListaF").hidden = !trG.length; $("trQuienesL").textContent = trG.length ? "Otros que trabajaron (opcional)" : "Quiénes trabajaron (opcional)"; pintaTrLista();
-    trModulo(); $("trSheet").hidden = false; $("trHoras").focus();
+    trModulo(); $("trSheet").hidden = false; $("trIni").focus();
   }
   $("trCancel").onclick = function(){ $("trSheet").hidden = true; };
   $("trOk").onclick = async function(){
-    var th = $("trHoras").value.trim(), tm = $("trMin").value.trim(), h = (/^\d*$/.test(th) && /^\d*$/.test(tm)) ? (Number(th) * 60 + Number(tm)) / 60 : NaN;
-    if (!(h > 0) || h > 24){ toast("Escribe cuánto duró, en horas y minutos (máximo 24 horas)."); $("trMin").focus(); return; }
+    var vi = $("trIni").value.trim(), vf = $("trFin").value.trim(), ini = trHora(vi), fin = trHora(vf), h, hor = {};
+    /* Un registro anterior sin horario se puede corregir sin inventarle las horas. */
+    if (!vi && !vf && trEd && !trEd.ini && trEd.horas) h = Number(trEd.horas);
+    else {
+      if (!ini){ toast("Escribe la hora de inicio, por ejemplo 08:50:00."); $("trIni").focus(); return; }
+      if (!fin){ toast("Escribe la hora de término, por ejemplo 09:00:00."); $("trFin").focus(); return; }
+      h = trEntre(ini, fin);
+      if (!h){ toast("El término debe ser distinto del inicio."); $("trFin").focus(); return; }
+      hor = { ini: ini, fin: fin };
+    }
     var cu = S.cuarteles.filter(function(c){ return c.id === $("trSector").value; })[0];
     if (TR_MOD[$("trAct").value] && !(trEd && trEd.actividad === $("trAct").value)){ trModulo(); toast("Eso se registra en su propio módulo."); return; }
-    var yaTr = S.trabajos.some(function(x){ return (!trEd || x.id !== trEd.id) && x.fecha === (trEd ? $("trFecha").value : fecha()) && x.actividad === $("trAct").value && (x.sectorId || "") === (cu ? cu.id : "") && Number(x.horas) === h; });
+    var yaTr = S.trabajos.some(function(x){ return (!trEd || x.id !== trEd.id) && x.fecha === (trEd ? $("trFecha").value : fecha()) && x.actividad === $("trAct").value && (x.sectorId || "") === (cu ? cu.id : "") && Number(x.horas) === h && (!x.ini || !ini || x.ini === ini); });
     if (yaTr && !trDup){ trDup = true; $("trOk").textContent = "Ya hay uno igual: toca otra vez para guardar"; toast("Ya hay un trabajo igual ese día, en el mismo sector y con las mismas horas."); return; }
     if (trEd){
       var fe = $("trFecha").value || trEd.fecha;
@@ -10508,7 +10534,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       var b0 = $("trOk"); b0.disabled = true;
       try {
         var fotos0 = await trSubirFotos();
-        await S.db.doc("trabajos/" + trEd.id).update({ fotoIds: fotos0, fecha: fe, actividad: $("trAct").value, sectorId: cu ? cu.id : "", sector: cu ? cu.nombre : "Todo el campo", horas: h, quienes: $("trQuienes").value.trim(), maquina: $("trMaq").value, detalle: $("trDetalle").value.trim(), editadoPor: S.nombre, editadoTs: new Date().toISOString() });
+        await S.db.doc("trabajos/" + trEd.id).update(Object.assign(hor, { fotoIds: fotos0, fecha: fe, actividad: $("trAct").value, sectorId: cu ? cu.id : "", sector: cu ? cu.nombre : "Todo el campo", horas: h, quienes: $("trQuienes").value.trim(), maquina: $("trMaq").value, detalle: $("trDetalle").value.trim(), editadoPor: S.nombre, editadoTs: new Date().toISOString() }));
         $("trSheet").hidden = true; trEd = null; TRAB.ab = null; toast("Trabajo corregido");
       } catch (err){ toast("No se pudo guardar. Revisa tu señal e intenta de nuevo."); }
       b0.disabled = false; return;
@@ -10524,9 +10550,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var b = $("trOk"); b.disabled = true;
     try {
       var doc = { fecha: hy, actividad: $("trAct").value, sectorId: cu ? cu.id : "", sector: cu ? cu.nombre : "Todo el campo", horas: h, quienes: quienes, maquina: $("trMaq").value, detalle: $("trDetalle").value.trim(), ts: new Date().toISOString(), uid: S.uid, por: S.nombre };
+      Object.assign(doc, hor);
       if (trFotos.length) doc.fotoIds = await trSubirFotos();
       await S.db.collection("trabajos").add(doc);
-      avisar("trabajo", doc.actividad + ", " + doc.sector + ", " + trDur(h) + (quienes ? " (" + quienes + ")" : "") + (motivos.length ? " · Sin verificar: " + motivos.join("; ") : ""));
+      avisar("trabajo", doc.actividad + ", " + doc.sector + ", " + ini + " a " + fin + " (" + trDur(h) + ")" + (quienes ? " (" + quienes + ")" : "") + (motivos.length ? " · Sin verificar: " + motivos.join("; ") : ""));
       $("trSheet").hidden = true; trDup = false; $("trOk").textContent = "Guardar trabajo"; toast("Trabajo registrado");
     } catch (err){ toast(err && err.code === "invalid_argument" ? "No tienes permiso para registrar. Avísale a Diego." : "No se pudo guardar. Revisa tu señal e intenta de nuevo."); }
     b.disabled = false;
@@ -10575,7 +10602,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       var tap = el("button", "tap"); tap.type = "button"; tap.setAttribute("aria-expanded", abre ? "true" : "false");
       var who = el("div", "who");
       who.appendChild(el("b", null, t.actividad + " · " + t.sector)); who.appendChild(el("span", "chip " + (t.rev === "pendiente" ? "warn" : "idle"), t.rev === "pendiente" ? "Pendiente" : t.rev === "no" ? "Rechazado" : trDur(t.horas))); tap.appendChild(who);
-      var det = [t.maquina && t.maquina !== "Sin máquina" ? t.maquina : null, t.quienes ? "Con: " + t.quienes : null].filter(Boolean).join(" · ");
+      var det = [trHorario(t) || null, t.maquina && t.maquina !== "Sin máquina" ? t.maquina : null, t.quienes ? "Con: " + t.quienes : null].filter(Boolean).join(" · ");
       if (det) tap.appendChild(el("p", "sub", det));
       if (t.detalle) tap.appendChild(el("p", null, t.detalle));
       tap.appendChild(el("p", "note", (t.fecha && t.ts && t.fecha !== fecha(new Date(t.ts)) ? "Del " + fmtD2(t.fecha) + " · " : "") + fmtFH.format(new Date(t.ts)) + (t.por ? " · " + t.por : "") + (t.editadoPor ? " · corregido por " + t.editadoPor : "")));
@@ -12272,14 +12299,14 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function rgEstado(r){ return r.rev === "pendiente" ? ["Por revisar", "lem"] : r.rev === "no" ? ["Rechazado", "warn"] : ["Autorizado", "ok"]; }
   function rgFilas(tab){
     var out = [];
-    if (tab === "trabajos") S.trabajos.forEach(function(t){ var e = rgEstado(t); out.push({ id: t.id, col: "trabajos", fecha: t.fecha, sector: t.sector || "", rev: t.rev, fotos: t.fotoIds || [], c: [t.actividad || "", t.sector || "", t.quienes || t.por || "", trDur(t.horas), fmtD2(t.fecha), e[0]], chip: e, fx: true, rv: true }); });
+    if (tab === "trabajos") S.trabajos.forEach(function(t){ var e = rgEstado(t); out.push({ id: t.id, col: "trabajos", fecha: t.fecha, sector: t.sector || "", rev: t.rev, fotos: t.fotoIds || [], c: [t.actividad || "", t.sector || "", t.quienes || t.por || "", trHorario(t) || "—", trDur(t.horas), fmtD2(t.fecha), e[0]], chip: e, fx: true, rv: true }); });
     if (tab === "riegos") S.riegos.forEach(function(r){ out.push({ id: r.id, col: "riegos", fecha: r.fecha, sector: r.sector || "", c: [r.sector || "", nf(r.horas || 0, 1) + " h", nf(Number(r.m3) || 0, 0) + " m³", fmtD2(r.fecha), r.por || ""], fx: true }); });
     if (tab === "cosechas") cosTodas().forEach(function(c){ var e = rgEstado(c); out.push({ id: c.id, col: "cosechas", fecha: c.fecha, sector: c.sector || "", rev: c.rev, fijo: !!c.fijo, c: [c.sector || "", nf(Number(c.kg) || 0, 1) + " kg", c.medida === "seco" ? "Seco" : "Al día", fmtD2(c.fecha), e[0]], chip: e, rv: true }); });
     if (tab === "aplicaciones") S.aplicaciones.forEach(function(a){ out.push({ id: a.id, col: "aplicaciones", fecha: a.fecha, sector: a.sector || "", c: [itemsDe(a).map(function(i){ return i.producto || i.nombre || ""; }).filter(Boolean).join(" + ") || (a.producto || ""), a.sector || "", fmtD2(a.fecha), a.por || ""] }); });
     if (tab === "permisos") S.permisos.forEach(function(x){ var e = pmEstado(x); out.push({ id: x.id, col: "permisos", fecha: x.desde, sector: "", c: [x.por || "", fmtD2(x.desde), fmtD2(x.hasta), e === "aprobado" ? "Aprobado" : e === "rechazado" ? "Rechazado" : "Por aprobar"], chip: [e === "aprobado" ? "Aprobado" : e === "rechazado" ? "Rechazado" : "Por aprobar", e === "aprobado" ? "ok" : e === "rechazado" ? "warn" : "lem"] }); });
     return out.sort(function(a, b){ return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; });
   }
-  var RG_COLS = { trabajos: ["Trabajo", "Sector", "Quién", "Duración", "Fecha", "Estado"], riegos: ["Sector", "Horas", "Agua", "Fecha", "Registró"], cosechas: ["Sector", "Kilos", "Medida", "Fecha", "Estado"], aplicaciones: ["Producto", "Sector", "Fecha", "Registró"], permisos: ["Persona", "Desde", "Hasta", "Estado"] };
+  var RG_COLS = { trabajos: ["Trabajo", "Sector", "Quién", "Horario", "Duración", "Fecha", "Estado"], riegos: ["Sector", "Horas", "Agua", "Fecha", "Registró"], cosechas: ["Sector", "Kilos", "Medida", "Fecha", "Estado"], aplicaciones: ["Producto", "Sector", "Fecha", "Registró"], permisos: ["Persona", "Desde", "Hasta", "Estado"] };
   function rgCsv(tab, filas){
     var q = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
     var txt = RG_COLS[tab].map(q).join(";") + "\r\n" + filas.map(function(r){ return r.c.map(q).join(";"); }).join("\r\n");

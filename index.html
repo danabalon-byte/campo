@@ -2708,7 +2708,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 99;
+  var GUIA_V = 100;
   var GUIA = [
     ["Horario de los trabajos", "Al registrar o corregir un trabajo, escribe la hora de inicio y la de término (08:50:00, o solo 0850). La duración se calcula sola y se muestra como hh:mm:ss.", 98, ""],
     ["Fotos en los trabajos", "Al «Registrar trabajo» o al usar «Corregir», toca «Agregar fotos» y elige hasta 4. En los registros aparecen con «Ver fotos». El aviso de un riego o de una cosecha ahora dice además el día en que se regó o cosechó.", 96, ""],
@@ -2794,7 +2794,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["Ventas y precio final", "En «Cosecha», la pestaña «Ventas» solo la ves tú. «Registrar venta» pide comprador, kilos y precio de la nuez con cáscara, de la pulpa mariposa y de la pulpa resto: calcula el IVA, descuenta el costo de partir y muestra el neto final y si convenía partir. «Tarifas de partir» guarda lo que cuesta cada kilo de pulpa. «Marcar pagada» cierra una venta pendiente. Si una venta lleva 30 días sin pagarse, aparece un aviso en «Inicio».", 16, "owner"],
     ["Modo escritorio", "En un computador con pantalla ancha (desde 1100 px) la app cambia sola a un modo de escritorio solo para ti: barra lateral con todas las secciones, y un Centro de control con lo que necesita tu decisión, lo que toca hoy, el estado de cada sector, los medidores y la bodega. Con Control+K (o ⌘K) buscas una sección y con Option más un número (⌥1 a ⌥0) saltas a ella. Si achicas la ventana, vuelve a la vista de teléfono. En el teléfono no cambia nada.", 18, "owner"],
     ["Responder mensajes", "En «Inicio», «Consultas del equipo»: toca un mensaje para desplegarlo y responde con un toque («Recibido, lo reviso», «Ya quedó resuelto», «Buena idea, la anoto»…) o con «Escribir otra respuesta…». Hay unos segundos para «Deshacer». «Buena idea, la anoto» también agrega la idea a «Ideas» en «Agenda». Quien escribió ve tu respuesta en «Inicio» con un aviso hasta que toque «Entendido».", 25, "owner"],
-    ["Mensaje para Yoli", "En «Inicio», el módulo «Mensaje para Yoli» (solo tú) abre una ventana: eliges a quién, escribes hasta 400 letras y tocas «Enviar mensaje» dos veces. Cuando esa persona marque su llegada, el mensaje aparece arriba en «Inicio» y solo desaparece cuando ella toca «Ya lo leí» y luego «Enviar confirmación». Tú recibes un aviso de lectura en «Inicio». En «Personal» ves los últimos mensajes y puedes tocar «Retirar» uno que aún no leyó. Si no lo confirma en 7 días, queda como «Venció sin confirmar».", 99, "owner"],
+    ["Mensaje para Yoli", "En «Inicio», el botón «Mensaje para Yoli», arriba (solo tú, en el teléfono; en el computador usa «Personal»), abre una ventana: eliges a quién, escribes hasta 400 letras y tocas «Enviar mensaje» dos veces. Cuando esa persona marque su llegada, el mensaje aparece arriba en «Inicio» y solo desaparece cuando ella toca «Ya lo leí» y luego «Enviar confirmación». Tú recibes un aviso de lectura en «Inicio». En «Personal» ves los últimos mensajes y puedes tocar «Retirar» uno que aún no leyó. Si no lo confirma en 7 días, queda como «Venció sin confirmar».", 100, "owner"],
     ["Mensajes de Diego", "Si Diego te dejó un mensaje, antes de marcar tu llegada ves un aviso café en «Inicio» y un número en el botón «Inicio». Toca «Llegué» y el mensaje aparece arriba: léelo, toca «Ya lo leí» y luego «Enviar confirmación». Solo entonces desaparece y Diego sabe que lo leíste.", 99, ""],
     ["Ver las respuestas de Diego", "Cuando Diego responde a un mensaje que enviaste con «Tengo un problema o una idea», en «Inicio» aparece «Respuesta de Diego» y un número en el botón «Inicio». Toca «Entendido» cuando la hayas leído. Tus mensajes anteriores quedan en «Mis mensajes».", 25, ""],
     ["Corregir horarios", "Si olvidaste registrar la salida, en «Inicio» → «Mi semana» → «Ver horarios» toca «Corregir salida» (o «Corregir» en cualquier día), o «+ Agregar un día olvidado». Puedes ajustar varios tramos del día; la app sugiere la hora de tu última actividad. Al abrir la app también te pregunta por una salida pendiente de los últimos 7 días. Diego lo guarda directo; si eres otra persona, la corrección se envía a Diego y cuenta cuando la aprueba. Si el día suma más de 14 horas, te pide confirmar. Los días sin salida no cuentan horas hasta corregirlos.", 24, ""],
@@ -2832,6 +2832,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 100, f: "2026-12-23", t: "Mensaje para Yoli, ahora arriba", d: "El botón para dejarle un mensaje a Yoli está al comienzo de «Inicio» y ya la deja elegida como destinataria.", g: "Mensaje para Yoli" },
     { v: 99, f: "2026-12-23", t: "Mensaje para Yoli en Inicio", d: "Nuevo módulo «Mensaje para Yoli» en «Inicio» para dejarle un mensaje que le aparece arriba cuando marca su llegada, con doble confirmación de lectura. Antes de marcar la llegada ella ve un aviso de que tiene un mensaje.", g: "Mensaje para Yoli" },
     { v: 99, f: "2026-12-23", t: "Mensajes de Diego", d: "Si Diego te deja un mensaje, ves un aviso en «Inicio» antes de marcar tu llegada y el texto completo apenas la marcas. Confirma la lectura con «Ya lo leí» y «Enviar confirmación».", g: "Mensajes de Diego" },
     { v: 98, f: "2026-12-23", t: "Hora de inicio y término", d: "Los trabajos se anotan con hora de inicio y de término; la duración se calcula sola.", g: "Horario de los trabajos" },
@@ -4468,7 +4469,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   }
   function msgVencido(m){ return m.estado === "pendiente" && m.vence && m.vence < fecha(); }
   function msgNombreDest(){
-    var per = auPersonas(), ids = Object.keys(per).filter(function(id){ return id !== S.uid && /yolanda|yoli/i.test(per[id]); });
+    var per = auPersonas(), ids = Object.keys(per).filter(function(id){ return id !== S.uid && /yolanda|yol[iy]/i.test(per[id]); });
     return ids.length ? { id: ids[0], corto: String(per[ids[0]]).split(" ")[0] } : null;
   }
   function msgEnviadosPend(){
@@ -6147,6 +6148,13 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var al = alertasHome(); var amN = alarmaNodo(); if (amN) f.insertBefore(amN, f.firstChild);
     msgNodos().reverse().forEach(function(n){ f.insertBefore(n, f.firstChild); });
     var msl = msgSello(); if (msl) f.insertBefore(msl, f.firstChild);
+    /* El mensaje para la encargada va arriba, a la vista: al final de «Módulos» no se encontraba. */
+    if (S.owner){
+      var mdt = msgNombreDest(), mnp = msgEnviadosPend(), ms = el("section", "tiles"), mb = el("button", "tile wide"); mb.type = "button"; mb.dataset.m = "mensaje";
+      var mi = el("span", "ti"); mi.appendChild(ico("consulta")); mb.appendChild(mi);
+      mb.appendChild(el("b", null, "Mensaje para " + (mdt ? mdt.corto : "el equipo"))); mb.appendChild(el("small", null, mnp ? mnp + (mnp === 1 ? " esperando que lo lea" : " esperando que los lean") : "Le sale al marcar su llegada"));
+      mb.onclick = abrirMsg; ms.appendChild(mb); f.insertBefore(ms, amN ? amN.nextSibling : f.firstChild);
+    }
     if (al.length){
       var sevMax = al.reduce(function(m, z){ return Math.min(m, z.sev); }, 9);
       var ab = el("section", "alerta-campo " + (sevMax <= 1 ? "" : sevMax === 2 ? "suave" : sevMax === 3 ? "info" : "neutra")); ab.id = "alertasCard"; ab.setAttribute("role", "alert");
@@ -6202,19 +6210,18 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (S.manager) mods.unshift(["personal", "Personal", enCampo ? enCampo + (enCampo === 1 ? " persona en el campo" : " personas en el campo") : "Quién trabaja hoy y qué función cumple"]);
     if (S.manager){ var nMl = medPendientes().length; mods.push(["medidores", "Medidores", nMl ? nMl + (nMl === 1 ? " lectura por anotar" : " lecturas por anotar") : "Pozo, tablero eléctrico y más"]); }
     if (S.manager){ var nCo = cosAct(cosTemp()).length, kgCo = 0; cosAct(cosTemp()).forEach(function(c){ kgCo += Number(c.kg) || 0; }); mods.push(["cosecha", "Cosecha", nCo ? nf(kgCo, 0) + " kg registrados esta temporada" : "Kilos por sector y temporada"]); }
-    if (S.owner){ var mdt = msgNombreDest(), mnp = msgEnviadosPend(); mods.push(["mensaje", "Mensaje para " + (mdt ? mdt.corto : "el equipo"), mnp ? mnp + (mnp === 1 ? " esperando que lo lea" : " esperando que los lean") : "Le sale al marcar su llegada"]); }
     mods.push(["consulta", "Tengo un problema o una idea", "Cuéntaselo a Diego"]);
     var av = avisosCampo();
     var tiles = el("section", "sect"); tiles.appendChild(el("h2", null, "Módulos"));
     var g = el("div", "tiles");
     mods.forEach(function(t){
       var b = el("button", "tile"); b.dataset.m = t[0]; b.type = "button";
-      var ti = el("span", "ti"); ti.appendChild(ico(t[0] === "mensaje" ? "consulta" : t[0])); b.appendChild(ti);
+      var ti = el("span", "ti"); ti.appendChild(ico(t[0])); b.appendChild(ti);
       b.appendChild(el("b", null, t[1])); b.appendChild(el("small", null, t[2]));
       if (t[0] === "campo" && av.length){ b.classList.add("tile-alerta"); }
       if (t[0] === "riego" && riegosAtrasados().length){ b.classList.add("tile-azul"); }
-      if (t[0] === "personal" || t[0] === "permisos" || t[0] === "horarios" || t[0] === "legal" || t[0] === "terceros" || t[0] === "medidores" || t[0] === "cosecha" || t[0] === "consulta" || t[0] === "mensaje") b.classList.add("wide");
-      b.onclick = t[0] === "consulta" ? abrirConsulta : t[0] === "mensaje" ? abrirMsg : function(){ S.screen = t[0]; render(); };
+      if (t[0] === "personal" || t[0] === "permisos" || t[0] === "horarios" || t[0] === "legal" || t[0] === "terceros" || t[0] === "medidores" || t[0] === "cosecha" || t[0] === "consulta") b.classList.add("wide");
+      b.onclick = t[0] === "consulta" ? abrirConsulta : function(){ S.screen = t[0]; render(); };
       g.appendChild(b);
     });
     tiles.appendChild(g); f.appendChild(tiles);

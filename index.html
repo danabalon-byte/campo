@@ -1504,6 +1504,23 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     <button id="tkCancel">Cancelar</button></div>
   </div>
 </div>
+<div class="sheet" id="mvSheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+    <h2 id="mvTitle">Reprogramar</h2>
+<div class="sbody">
+    <p class="note" id="mvQue"></p>
+    <div class="field"><label id="mvQL">¿Para cuándo?</label><div class="ag-chips" id="mvQ" role="group" aria-labelledby="mvQL"></div></div>
+    <div class="field"><label for="mvFecha">Día</label><input type="date" id="mvFecha"></div>
+    <div class="field" id="mvHoraF"><label for="mvHora">Hora de partida</label><input type="time" id="mvHora"></div>
+    <div class="field" id="mvMomF"><label for="mvMom">¿Cuándo en el día?</label><select id="mvMom"></select></div>
+    <div class="field"><label for="mvMot">Motivo (opcional)</label><select id="mvMot"></select></div>
+    <p class="note" id="mvHay"></p>
+    <p class="note warn" id="mvAviso" hidden></p>
+</div>
+<div class="sfoot">    <button class="primary" id="mvOk">Guardar cambio</button>
+    <button id="mvCancel">Cancelar</button></div>
+  </div>
+</div>
 <div class="sheet" id="idSheet" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="idTitle">
     <h2 id="idTitle">Nueva nota</h2>
@@ -2721,8 +2738,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 102;
+  var GUIA_V = 103;
   var GUIA = [
+    ["Actualizar el estado del riego", "En «Riego», «Riego de la semana · nogales» muestra lo regado en los últimos 7 días frente a lo que pide la evapotranspiración, sector por sector. Toca «Actualizar información» (también está en la alarma de déficit) para recalcular.", 103, "manager"],
+    ["Reprogramar tocando la tarea", "En «Agenda», en la vista «Día» o «Semana», toca una tarea pendiente para reprogramarla: elige el nuevo día (y la hora si es un riego) y toca «Guardar cambio». Si te equivocas, toca «Deshacer».", 103, "manager"],
     ["Fotos de productos", "En «Aplicar», toca un producto de la «Bodega»: con «Ver fotos» se ven el envase y la etiqueta, y al tocar una foto se amplía. Diego agrega fotos con «Tomar foto del envase o etiqueta» o «Elegir fotos de la galería», y también al crear un producto con «Agregar producto nuevo» (hasta 6 por producto).", 102, ""],
     ["Horario de los trabajos", "Al registrar o corregir un trabajo, escribe la hora de inicio y la de término (08:50:00, o solo 0850). La duración se calcula sola y se muestra como hh:mm:ss.", 98, ""],
     ["Fotos en los trabajos", "Al «Registrar trabajo» o al usar «Corregir», toca «Agregar fotos» y elige hasta 4. En los registros aparecen con «Ver fotos». El aviso de un riego o de una cosecha ahora dice además el día en que se regó o cosechó.", 96, ""],
@@ -2846,6 +2865,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 103, f: "2026-12-24", t: "Déficit de riego al día", d: "El cálculo cuenta los riegos hasta hoy y muestra cada sector. Hay un botón «Actualizar información».", g: "Actualizar el estado del riego" },
+    { v: 103, f: "2026-12-24", t: "Reprogramar más fácil", d: "En «Agenda», toca una tarea pendiente para cambiarle el día o la hora.", g: "Reprogramar tocando la tarea" },
     { v: 102, f: "2026-12-24", t: "Fotos de productos", d: "Cada producto de la bodega puede tener hasta 6 fotos del envase y la etiqueta, también al crearlo.", g: "Fotos de productos" },
     { v: 102, f: "2026-12-24", t: "Versión a la vista", d: "Al final de «Ajustes» aparece la versión instalada de la app." },
     { v: 101, f: "2026-12-23", t: "Nuevo orden de Inicio", d: "Primero tu registro de llegada, después la alarma y luego el mensaje para Yoli.", g: "Mensaje para Yoli" },
@@ -4549,14 +4570,16 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     b.appendChild(el("h2", null, a.titulo));
     b.appendChild(el("p", null, "Aplicaste " + nf(a.app, 1) + " de " + nf(a.need, 1) + " h por sector (" + nf(a.cov * 100, 0) + " %) del " + fmtD2(a.ini) + " al " + fmtD2(a.fin) + ", con " + nf(a.et0, 1) + " mm de evapotranspiración."));
     b.appendChild(el("p", null, "Faltaron " + nf(a.falta, 1) + " h por sector, unos " + nf(a.mm, 0) + " mm de agua efectiva. Revisa y ajusta el programa."));
+    var va = rgVentana(), ea = va && rgEstadoNog(va); if (ea) b.appendChild(el("p", null, rgDetalleSec(ea) + "." + rgNotaEt(va)));
     var bs = el("div", "al-b");
+    bs.appendChild(rgBotonAct());
     var ok = el("button", null, "Confirmar lectura"); ok.type = "button"; ok.onclick = function(){ alarmaConfirma(a.key); }; bs.appendChild(ok);
     if (S.screen !== "riego"){ var ver = el("button", "sec", "Ver el riego"); ver.type = "button"; ver.onclick = function(){ S.screen = "riego"; render(); }; bs.appendChild(ver); }
     b.appendChild(bs); return b;
   }
   function alertasHome(){
     var out = [];
-    (function(){ var a = alarmaDef(); if (a) out.push({ sev: 0, titulo: a.titulo, lineas: [["rg", "Déficit", nf(a.cov * 100, 0) + " % de lo que pide la evapotranspiración · faltan " + nf(a.falta, 1) + " h por sector"]], acciones: [{ txt: "Confirmar lectura", pri: true, aria: "Confirmar lectura de la alarma de déficit de agua", fn: function(){ alarmaConfirma(a.key); } }], ir: function(){ S.screen = "riego"; render(); } }); })();
+    (function(){ var a = alarmaDef(); if (a) out.push({ sev: 0, titulo: a.titulo, lineas: [["rg", "Déficit", nf(a.cov * 100, 0) + " % de lo que pide la evapotranspiración · faltan " + nf(a.falta, 1) + " h por sector"]], acciones: [{ txt: "Actualizar información", aria: "Actualizar la información de riego y recalcular", fn: function(){ rgActualizar(); } }, { txt: "Confirmar lectura", pri: true, aria: "Confirmar lectura de la alarma de déficit de agua", fn: function(){ alarmaConfirma(a.key); } }], ir: function(){ S.screen = "riego"; render(); } }); })();
     avisosCampo().forEach(function(z){
       var lineas = [];
       if (z.rein) lineas.push(["rein", "No entrar", "hasta el " + fmtFH.format(new Date(z.rein))]);
@@ -7622,7 +7645,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     /* Días de limones ya regados (tarea hecha o riego registrado): no se vuelven a programar. */
     S.tareas.forEach(function(t){ if (t.tipo === "riego" && t.estado === "hecha" && rgEsLim(t.sectorId)) reg[t.fecha] = 1; });
     S.riegos.forEach(function(r){ if (rgEsLim(r.sectorId)) reg[r.fecha] = 1; });
-    pend.forEach(function(t){ if (fs.indexOf(t.fecha) >= 0 && t.hora === LIM_DEF.hora && Number(t.horas) === LIM_DEF.h && !ok[t.fecha]) ok[t.fecha] = t; else otros.push(t); });
+    /* Un riego movido a mano (Agenda) es una decisión: su día original queda cubierto y no se devuelve ni se borra. */
+    S.tareas.forEach(function(t){ if (t.tipo === "riego" && t.fechaOrig && rgEsLim(t.sectorId)) reg[t.fechaOrig] = 1; });
+    pend.forEach(function(t){ if (fs.indexOf(t.fecha) >= 0 && t.hora === LIM_DEF.hora && Number(t.horas) === LIM_DEF.h && !ok[t.fecha]) ok[t.fecha] = t; else if (!t.fechaOrig) otros.push(t); });
     var lim = limSecs()[0];
     return { faltan: fs.filter(function(f){ return !ok[f] && !reg[f] && f >= hy; }), otros: otros, ok: ok, lim: lim, arb: false };
   }
@@ -8455,16 +8480,46 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (SW.d && SW.d.semanas){ for (w in SW.d.semanas){ var dd = SW.d.semanas[w].dias || {}; for (k in dd){ if (dd[k] && dd[k].resp && dd[k].et0 != null && o[k] == null){ o[k] = dd[k].et0; res[k] = 1; } } } }
     return { dias: o, resp: res };
   }
+  /* La ventana llega hasta hoy si hoy ya hay riego de nogales registrado, y si no hasta ayer: así cuentan todos los riegos dados.
+     Los días que la estación y sus respaldos aún no publican se completan con la proyección (pronostico/semanas.json) y se avisa cuántos son. */
   function rgVentana(){
     var E = rgEtDias(); if (!E) return null;
-    var ks = Object.keys(E.dias).sort(), last = "";
-    for (var i = ks.length - 1; i >= 0; i--){ if (E.dias[ks[i]] != null){ last = ks[i]; break; } }
-    if (!last) return null;
-    var ini = addDays(last, -6), s = 0, n = 0, nr = 0;
-    for (var d = ini; d <= last; d = addDays(d, 1)){ var v = E.dias[d]; if (v != null){ s += Number(v) || 0; n++; if (E.resp[d]) nr++; } }
+    var hy = fecha(), nog = {}; S.cuarteles.forEach(function(c){ if (c.especie === "Nogal") nog[c.id] = 1; });
+    var fin = S.riegos.some(function(r){ return r.fecha === hy && nog[r.sectorId]; }) ? hy : addDays(hy, -1);
+    var pron = {}; if (SW.d && SW.d.semanas){ for (var w in SW.d.semanas){ var dd = SW.d.semanas[w].dias || {}; for (var k in dd) if (dd[k] && dd[k].pron != null) pron[k] = dd[k].pron; } }
+    var ini = addDays(fin, -6), s = 0, n = 0, nr = 0, ne = 0;
+    for (var d = ini; d <= fin; d = addDays(d, 1)){ var v = E.dias[d]; if (v != null){ s += Number(v) || 0; n++; if (E.resp[d]) nr++; } else if (pron[d] != null){ s += Number(pron[d]) || 0; n++; ne++; } }
     if (n < 4) return null;
-    return { ini: ini, fin: last, n: n, nr: nr, et0: s * 7 / n };
+    return { ini: ini, fin: fin, n: n, nr: nr, ne: ne, et0: s * 7 / n };
   }
+  /* «Actualizar información» (dueño y encargada): vuelve a bajar la evapotranspiración y la proyección, y recalcula con los riegos registrados. */
+  var RG_ACT = { ocupado: false, hora: "" };
+  async function rgActualizar(){
+    if (RG_ACT.ocupado) return; RG_ACT.ocupado = true; render();
+    var t0 = Date.now(); rgETt = 0; SW.t = 0; rgCargaET(); swCarga();
+    while ((rgETp || SW.p) && Date.now() - t0 < 15000) await new Promise(function(ok){ setTimeout(ok, 200); });
+    RG_ACT.ocupado = false;
+    var ok = !rgETp && !SW.p && rgET && SW.d && Date.now() - SW.t < 60000;
+    if (ok) RG_ACT.hora = fmtH.format(new Date());
+    render();
+    var v = rgVentana(), e = ok && v ? rgEstadoNog(v) : null;
+    toast(!ok ? "No se pudo actualizar. Revisa tu señal e intenta de nuevo." : e ? "Actualizado: " + nf(e.cov * 100, 0) + " % de lo que pide la evapotranspiración" : "Información actualizada");
+  }
+  function rgBotonAct(cls){
+    var b = el("button", cls || null, RG_ACT.ocupado ? "Actualizando…" : "Actualizar información"); b.type = "button"; b.disabled = RG_ACT.ocupado; b.onclick = function(){ rgActualizar(); }; return b;
+  }
+  /* Estado de los nogales en la ventana: horas por sector y último riego registrado de cada uno. */
+  function rgEstadoNog(v){
+    var cs = sectoresOrden().filter(function(c){ return c.especie === "Nogal"; }); if (!cs.length) return null;
+    var need = v.et0 * rgFactor().f / (RG_TASA * RG_EF); if (!(need > 0)) return null;
+    var tot = 0, secs = cs.map(function(c){
+      var h = 0, ult = ""; S.riegos.forEach(function(r){ if (r.sectorId !== c.id) return; if (r.fecha >= v.ini && r.fecha <= v.fin) h += Number(r.horas) || 0; if (r.fecha <= fecha() && r.fecha > ult) ult = r.fecha; });
+      tot += h; return { nombre: c.nombre, h: h, ult: ult };
+    });
+    return { need: need, app: tot / cs.length, cov: tot / cs.length / need, secs: secs };
+  }
+  function rgDetalleSec(e){ return e.secs.map(function(x){ return x.nombre + ": " + nf(x.h, 1) + " h" + (x.ult ? " (último " + fmtD2(x.ult) + ")" : " (sin riegos)"); }).join(" · "); }
+  function rgNotaEt(v){ return (v.ne ? " " + v.ne + (v.ne === 1 ? " día usa" : " días usan") + " la proyección, porque aún no hay medición." : "") + (RG_ACT.hora ? " Actualizado a las " + RG_ACT.hora + "." : ""); }
   function rgFactor(){
     var c = S.rgFac, f = c ? Number(c.factor) : 0, hoy = fecha(); if (!(f > 0 && f <= 1.5)) f = RG_FAC0;
     return { f: f, cfg: !!c, desde: c && c.desde || "", hasta: c && c.hasta || "", nota: c && c.nota || "", vencido: !!(c && c.hasta && c.hasta < hoy), futuro: !!(c && c.desde && c.desde > hoy) };
@@ -8648,7 +8703,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var app = ap.length ? ap.reduce(function(a, b){ return a + b; }, 0) / ap.length : 0, cov = need > 0 ? app / need : 1;
     var est = cov >= 1.15 ? ["info", "Exceso"] : cov >= 0.9 ? ["ok", "Al día"] : cov >= 0.7 ? ["idle", "Déficit leve"] : ["warn", "Déficit alto"];
     var atras = difDias(v.fin, fecha());
-    sec.appendChild(el("p", "sub", "Del " + fmtD2(v.ini) + " al " + fmtD2(v.fin) + " · evapotranspiración " + nf(v.et0, 1) + " mm" + (v.n < 7 ? " (estimada con " + v.n + " de 7 días)" : "") + (v.nr ? " · " + v.nr + (v.nr === 1 ? " día" : " días") + " con estaciones de respaldo" : "") + (atras > 2 ? " · el último dato es de hace " + atras + " días" : "")));
+    sec.appendChild(el("p", "sub", "Del " + fmtD2(v.ini) + " al " + fmtD2(v.fin) + " · evapotranspiración " + nf(v.et0, 1) + " mm" + (v.n < 7 ? " (estimada con " + v.n + " de 7 días)" : "") + (v.ne ? " · " + v.ne + (v.ne === 1 ? " día" : " días") + " con proyección" : "") + (v.nr ? " · " + v.nr + (v.nr === 1 ? " día" : " días") + " con estaciones de respaldo" : "") + (atras > 2 ? " · el último dato es de hace " + atras + " días" : "")));
     var hd = el("div", "who"); var big = el("b", "rgs-big", nf(need, 1)); big.appendChild(el("small", null, " h por sector")); hd.appendChild(big); hd.appendChild(el("span", "chip " + est[0], est[1] + " · " + nf(cov * 100, 0) + " %")); sec.appendChild(hd);
     sec.appendChild(el("p", "note", "Con el Kc de tabla (0,79 a 0,96) serían " + nf(lo, 1) + " a " + nf(hi, 1) + " h."));
     sec.appendChild(pnSeg(rgRepinta));
@@ -8656,6 +8711,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     else { var bar = el("div", "meter" + (cov >= 1.15 ? " over" : "")); var fil = el("i"); fil.style.width = Math.min(100, cov * 100) + "%"; bar.appendChild(fil); sec.appendChild(bar); }
     var falta = need - app;
     sec.appendChild(el("p", "note", "Se aplicaron " + nf(app, 1) + " h por sector (promedio de los sectores de nogal) en esos 7 días. " + (falta > 0.05 ? "Faltaron " + nf(falta, 1) + " h (unos " + nf(falta * mmh, 0) + " mm de agua efectiva)." : falta < -0.05 ? "Sobraron " + nf(-falta, 1) + " h." : "Fue lo que necesitaban.")));
+    var es = rgEstadoNog(v); if (es) sec.appendChild(el("p", "note", rgDetalleSec(es) + "."));
+    if (S.manager){ sec.appendChild(rgBotonAct("primary")); if (RG_ACT.hora) sec.appendChild(el("p", "note", "Actualizado a las " + RG_ACT.hora + ".")); }
     /* Factor del asesor y su vigencia */
     var fb = el("div", "rgs-fac"); fb.appendChild(el("b", null, "Factor del asesor: " + nf(fc.f, 2)));
     var vig = fc.cfg ? (fc.desde ? "desde el " + fmtD2(fc.desde) : "") + (fc.hasta ? " hasta el " + fmtD2(fc.hasta) : " · sin fecha de término") : "Sin registrar: se usa 0,70 (asesor, 14 nov)";
@@ -11998,6 +12055,74 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       toast(nuevo === "hecha" ? "Listo: tarea hecha" : "Tarea vuelta a pendiente");
     } catch (err){ toast("No se pudo guardar. Revisa tu señal e intenta de nuevo."); }
   }
+  /* Reprogramar tocando la tarea (Agenda, vistas Día y Semana): riegos, tareas y aplicaciones agendadas que siguen pendientes. Solo dueño y encargada. */
+  var MV = null;
+  function mvPuede(ev){ return !!(S.manager && !S.noWrite && !ev.hecho && !ev.nc && (ev.tarea || ev.plan)); }
+  function mvToca(n, ev){
+    n.setAttribute("role", "button"); n.tabIndex = 0; n.style.cursor = "pointer"; n.setAttribute("aria-label", "Reprogramar " + ev.titulo);
+    n.onclick = function(){ mvAbrir(ev); };
+    n.onkeydown = function(k){ if (k.key === "Enter" || k.key === " "){ k.preventDefault(); mvAbrir(ev); } };
+  }
+  function mvAbrir(ev){
+    var x = ev.tarea || ev.plan, hoy = fecha(), rg = !!ev.tarea && x.tipo === "riego";
+    MV = { id: x.id, col: ev.tarea ? "tareas" : "plan", rg: rg, titulo: ev.titulo };
+    $("mvQue").textContent = ev.titulo + " · programado para el " + etiquetaLarga(x.fecha) + (rg && x.hora ? " a las " + x.hora : "") + ".";
+    var q = $("mvQ"); q.replaceChildren(); var vistos = {}; vistos[x.fecha] = 1;
+    [["Hoy", hoy], ["Mañana", addDays(hoy, 1)], ["Un día después", addDays(x.fecha, 1)], ["Una semana después", addDays(x.fecha, 7)]].forEach(function(o){
+      if (o[1] < hoy || vistos[o[1]]) return; vistos[o[1]] = 1;
+      var b = el("button", null, o[0] + " · " + rvNomDia(o[1])); b.type = "button"; b.dataset.f = o[1];
+      b.onclick = function(){ $("mvFecha").value = o[1]; mvVista(); }; q.appendChild(b);
+    });
+    $("mvFecha").min = hoy; $("mvFecha").value = x.fecha < hoy ? hoy : x.fecha;
+    $("mvHoraF").hidden = !rg; $("mvHora").value = rg ? x.hora || "" : "";
+    $("mvMomF").hidden = rg || !ev.tarea;
+    fill($("mvMom"), [{ value: "man", label: "En la mañana" }, { value: "tar", label: "En la tarde" }, { value: "dia", label: "Cualquier hora del día" }], MOM[x.momento] ? x.momento : "dia");
+    fill($("mvMot"), [{ value: "", label: "Sin motivo" }].concat(RO_MOT.filter(function(m){ return m !== "Otro"; }).map(function(m){ return { value: m, label: m }; })), "");
+    $("mvOk").disabled = false; mvVista(); $("mvSheet").hidden = false;
+  }
+  function mvActual(){ return MV && (MV.col === "tareas" ? S.tareas : S.plan).filter(function(y){ return y.id === MV.id; })[0]; }
+  function mvVista(){
+    var x = mvActual(), f = $("mvFecha").value; if (!x || !f) return;
+    Array.prototype.forEach.call($("mvQ").children, function(b){ b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"); });
+    var hay = eventosDia(f).filter(function(e){ return !e.nc && !(e.tarea && e.tarea.id === MV.id) && !(e.plan && e.plan.id === MV.id); });
+    $("mvHay").textContent = hay.length ? "Ese día ya hay: " + hay.map(function(e){ return e.titulo + (e.tarea && e.tarea.tipo === "riego" && e.tarea.hora ? " (" + e.tarea.hora + " a " + e.tarea.horaFin + ")" : ""); }).join("; ") + "." : "Ese día no hay nada más agendado.";
+    var av = [];
+    if (MV.rg){
+      var a = hmMin($("mvHora").value), dur = Math.round((Number(x.horas) || 0) * 60);
+      if (a != null && dur){
+        var cruza = S.tareas.filter(function(t){ if (t.id === MV.id || t.fecha !== f || t.tipo !== "riego" || t.estado === "hecha") return false; var i = horaIni(t); return i != null && i < a + dur && a < i + Math.round((Number(t.horas) || 0) * 60); });
+        if (cruza.length) av.push("Se cruza con " + cruza.map(function(t){ return rvNom(t) + " (" + t.hora + " a " + t.horaFin + ")"; }).join(" y ") + ".");
+        if (a + dur > 1440) av.push("Termina después de medianoche.");
+      }
+      if (frEs(x) && f > FR.hasta) av.push("La receta de fertirriego está programada hasta el " + fmtD2(FR.hasta) + ": en esa fecha el riego queda sin receta.");
+    }
+    $("mvAviso").textContent = av.join(" "); $("mvAviso").hidden = !av.length;
+  }
+  $("mvFecha").onchange = $("mvFecha").oninput = $("mvHora").onchange = $("mvHora").oninput = function(){ mvVista(); };
+  $("mvCancel").onclick = function(){ $("mvSheet").hidden = true; };
+  $("mvOk").onclick = async function(){
+    var x = mvActual(), f = $("mvFecha").value, hoy = fecha();
+    if (!x || x.estado === "hecha"){ $("mvSheet").hidden = true; toast("Esa tarea ya cambió. Revisa la agenda."); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f < hoy){ toast("Elige hoy o un día que venga."); return; }
+    var up = {}, mot = $("mvMot").value, col = MV.col, id = MV.id;
+    if (f !== x.fecha) up.fecha = f;
+    if (MV.rg){
+      var h = $("mvHora").value;
+      if (h && h !== x.hora){ var fin = hmMin(h) + Math.round((Number(x.horas) || 0) * 60); up.hora = h; up.horaFin = minHm(fin); up.finSig = fin > 1440; up.iniSig = false; if (x.hora && !x.horaOrig) up.horaOrig = x.hora; }
+    } else if (col === "tareas" && $("mvMom").value !== (x.momento || "dia")) up.momento = $("mvMom").value;
+    if (!Object.keys(up).length){ $("mvSheet").hidden = true; toast("No cambió nada."); return; }
+    if (up.fecha){ up.fechaOrig = x.fechaOrig || x.fecha; if (MV.rg){ up.inicioOk = false; up.inicioTs = ""; up.inicioPor = ""; up.manual = false; up.orden = 0; } }
+    up.reprogramadoPor = S.nombre; up.reprogramadoTs = new Date().toISOString(); up.motivoCambio = mot;
+    /* Para «Deshacer»: los valores que había antes. */
+    var antes = {}; Object.keys(up).forEach(function(k){ antes[k] = x[k] === undefined ? null : x[k]; });
+    var b = $("mvOk"); b.disabled = true;
+    try {
+      await S.db.doc(col + "/" + id).update(up);
+      $("mvSheet").hidden = true;
+      toastUndo("Reprogramado para el " + rvNomDia(up.fecha || x.fecha) + (up.hora ? " a las " + up.hora : ""), async function(){ await S.db.doc(col + "/" + id).update(antes); }, "Cambio deshecho");
+    } catch (e){ toast("No se pudo guardar. Revisa tu señal e intenta de nuevo."); }
+    b.disabled = false;
+  };
   function filaEv(ev){
     var r = el("div", "ag-t" + (ev.hecho ? " done" : ""));
     var ck;
@@ -12010,6 +12135,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var sp = el("span"); sp.appendChild(el("i", "ag-pill " + (ev.anul ? "an" : TK[ev.k][1]), ev.anul || TK[ev.k][0]));
     var extra = ev.sub; if (ev.anul && ev.tarea) extra = "Riego anulado" + (ev.tarea.riegoAnuladoPor ? " por " + ev.tarea.riegoAnuladoPor : "") + ": vuelve a pendiente" + (extra ? " · " + extra : "") + anPideTxt(ev.tarea); if (ev.plan && !ev.hecho) extra = (extra ? extra + " · " : "") + "toca el círculo para hacerla";
     if (extra) sp.appendChild(document.createTextNode(extra)); tx.appendChild(sp); r.appendChild(tx);
+    if (mvPuede(ev)){ var mh = el("span", "ag-mv", "Tocar para reprogramar ›"); mh.style.cssText = "color:var(--accent);font-weight:700"; tx.appendChild(mh); mvToca(tx, ev); }
     if (ev.anul && ev.tarea && ev.tarea.tipo === "riego") anAcciones(ev.tarea).forEach(function(x){ var ad = el("button", "ag-q small", x.txt); ad.type = "button"; ad.setAttribute("aria-label", x.aria); ad.onclick = x.fn; r.appendChild(ad); });
     if (ev.tarea && S.manager){
       var q = el("button", "ag-q small", "Quitar"); q.type = "button"; var armed = false;
@@ -12050,7 +12176,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
         b.onclick = function(){ S.agFecha = d; S.agVista = "dia"; render(); };
         var col = el("div");
         if (!evs.length) col.appendChild(el("p", "sub", "Sin actividad"));
-        evs.slice(0, 4).forEach(function(e){ var v = el("div", "ag-ev " + TK[e.k][1] + (e.hecho ? " done" : "")); v.appendChild(el("span", null, e.titulo)); v.appendChild(el("em", null, e.hecho ? "✓" : "")); col.appendChild(v); });
+        evs.slice(0, 4).forEach(function(e){ var v = el("div", "ag-ev " + TK[e.k][1] + (e.hecho ? " done" : "")); v.appendChild(el("span", null, e.titulo)); v.appendChild(el("em", null, e.hecho ? "✓" : "")); if (mvPuede(e)) mvToca(v, e); col.appendChild(v); });
         if (evs.length > 4){ var mm = el("button", "small", "+" + (evs.length - 4) + " más"); mm.type = "button"; mm.onclick = b.onclick; col.appendChild(mm); }
         row.appendChild(b); row.appendChild(col); sec.appendChild(row);
         evs.forEach(function(e){
@@ -12740,9 +12866,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function estCons(x){ return x.resuelta ? "resuelta" : x.resp ? "revision" : "nueva"; }
   function chipCons(x){ var e = estCons(x); return el("span", "chip " + (e === "nueva" ? "lem" : e === "revision" ? "wat" : "ok"), e === "nueva" ? "Nueva" : e === "revision" ? "En revisión" : x.resp && x.resp.marca === "anota" ? "Anotada" : "Resuelta"); }
   function respNuevas(){ return S.owner ? [] : S.consultas.filter(function(c){ return c.uid === S.uid && c.resp && c.leida === false; }); }
-  function toastUndo(msg, fn){
+  function toastUndo(msg, fn, hecho){
     var t = $("toast"); t.hidden = false; t.replaceChildren(); t.appendChild(document.createTextNode(msg));
-    var b = el("button", "und", "Deshacer"); b.type = "button"; b.onclick = async function(){ b.disabled = true; try { await fn(); t.hidden = true; toast("Respuesta deshecha"); } catch (e){ toast("No se pudo deshacer."); } };
+    var b = el("button", "und", "Deshacer"); b.type = "button"; b.onclick = async function(){ b.disabled = true; try { await fn(); t.hidden = true; toast(hecho || "Respuesta deshecha"); } catch (e){ toast("No se pudo deshacer."); } };
     t.appendChild(b); clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; }, 7000);
   }
   async function responderCons(c, m, texto){

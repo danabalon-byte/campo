@@ -1642,9 +1642,22 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     <div class="field"><label for="npLote">Lote (opcional)</label><input type="text" id="npLote" maxlength="40"></div>
     <div class="field"><label for="npVence">Vence (opcional)</label><input type="date" id="npVence"></div>
     <div class="field"><label for="npRein">Horas de reingreso (opcional)</label><input type="text" id="npRein" inputmode="numeric" placeholder="Ej: 24"></div>
+    <div class="field"><label for="npFotoBtn">Fotos del envase y la etiqueta (opcional, hasta 6)</label>
+      <input type="file" id="npFotoC" accept="image/*" capture="environment" hidden><input type="file" id="npFoto" accept="image/*" multiple hidden>
+      <button type="button" id="npCamBtn">Tomar foto</button> <button type="button" id="npFotoBtn">Elegir de la galería</button>
+      <div id="npFotoVista"></div></div>
 </div>
 <div class="sfoot">    <button class="primary" id="npOk">Guardar producto</button>
     <button id="npCancel">Cancelar</button></div>
+  </div>
+</div>
+<input type="file" id="pfFotoC" accept="image/*" capture="environment" hidden><input type="file" id="pfFoto" accept="image/*" multiple hidden>
+<div class="sheet" id="fvSheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="fvTitle">
+    <h2 id="fvTitle">Foto</h2>
+<div class="sbody"><p class="note">Toca la foto para ampliarla y arrastra para recorrerla.</p>
+    <div id="fvMarco" style="overflow:auto;max-height:65vh"><img id="fvImg" alt="" style="width:100%;max-width:none;display:block;border-radius:14px"></div></div>
+<div class="sfoot">    <button id="fvCerrar">Cerrar</button></div>
   </div>
 </div>
 <div class="sheet" id="trSheet" hidden>
@@ -2708,8 +2721,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 101;
+  var GUIA_V = 102;
   var GUIA = [
+    ["Fotos de productos", "En «Aplicar», toca un producto de la «Bodega»: con «Ver fotos» se ven el envase y la etiqueta, y al tocar una foto se amplía. Diego agrega fotos con «Tomar foto del envase o etiqueta» o «Elegir fotos de la galería», y también al crear un producto con «Agregar producto nuevo» (hasta 6 por producto).", 102, ""],
     ["Horario de los trabajos", "Al registrar o corregir un trabajo, escribe la hora de inicio y la de término (08:50:00, o solo 0850). La duración se calcula sola y se muestra como hh:mm:ss.", 98, ""],
     ["Fotos en los trabajos", "Al «Registrar trabajo» o al usar «Corregir», toca «Agregar fotos» y elige hasta 4. En los registros aparecen con «Ver fotos». El aviso de un riego o de una cosecha ahora dice además el día en que se regó o cosechó.", 96, ""],
     ["Programa de trabajo de Chris", "El programa de trabajo de Chris para el limonar (labores de metro cuadrado, semana del 14 al 18 de diciembre) ya está publicado. Para verlo como lo ve él: en «Inicio» abre la tarjeta «Mi practicante», entra a la tutoría de Christofer y toca «Ver cómo lo ve Chris (demo)». Se abre en el navegador, con datos de ejemplo: primero la guía, que debe leer y confirmar, y luego el menú M2. En la misma tutoría verás sus faenas, el riego perdido (1 h 30 min por faena) y las fotos.", 95, "manager"],
@@ -2832,6 +2846,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 102, f: "2026-12-24", t: "Fotos de productos", d: "Cada producto de la bodega puede tener hasta 6 fotos del envase y la etiqueta, también al crearlo.", g: "Fotos de productos" },
+    { v: 102, f: "2026-12-24", t: "Versión a la vista", d: "Al final de «Ajustes» aparece la versión instalada de la app." },
     { v: 101, f: "2026-12-23", t: "Nuevo orden de Inicio", d: "Primero tu registro de llegada, después la alarma y luego el mensaje para Yoli.", g: "Mensaje para Yoli" },
     { v: 100, f: "2026-12-23", t: "Mensaje para Yoli, ahora arriba", d: "El botón para dejarle un mensaje a Yoli está al comienzo de «Inicio» y ya la deja elegida como destinataria.", g: "Mensaje para Yoli" },
     { v: 99, f: "2026-12-23", t: "Mensaje para Yoli en Inicio", d: "Nuevo módulo «Mensaje para Yoli» en «Inicio» para dejarle un mensaje que le aparece arriba cuando marca su llegada, con doble confirmación de lectura. Antes de marcar la llegada ella ve un aviso de que tiene un mensaje.", g: "Mensaje para Yoli" },
@@ -4778,8 +4794,16 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       ay.appendChild(bso);
       ay.appendChild(el("p", "note", "Sales de tu cuenta en este teléfono. Para volver, entra de nuevo con Google."));
     }
+    ay.appendChild(bloqueVersion());
     return ay;
   }
+  /* Versión instalada, visible en todas las cuentas: el número es el de la app que está corriendo; el paquete es la copia guardada en el teléfono (sw.js). */
+  function bloqueVersion(){
+    var d = el("div"), p = el("p", "note", "Versión instalada: " + GUIA_V); p.id = "verApp"; d.appendChild(el("h3", null, "Versión de la app")); d.appendChild(p);
+    if (window.caches) caches.keys().then(function(k){ var c = k.filter(function(x){ return x.indexOf("campo-") === 0; }).sort().pop(); if (c) p.textContent = "Versión instalada: " + GUIA_V + " · paquete " + c.replace("campo-", ""); }).catch(function(){});
+    return d;
+  }
+  window.__version = bloqueVersion;
   function buildAjustes(){
     var f = document.createDocumentFragment(); f.appendChild(ph("ajustes"));
     var c = el("section", "card"); c.id = "ajustes"; c.appendChild(ajustesCuerpo()); f.appendChild(c);
@@ -6359,16 +6383,18 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   var arFoto = null, fotosCache = {};
   function quitarFoto(){ arFoto = null; $("arFotoVista").hidden = true; $("arFotoVista").removeAttribute("src"); $("arFotoQuitar").hidden = true; $("arFotoBtn").textContent = "Tomar o elegir una foto"; }
   // La foto se reduce en el teléfono (máx. 1000 px, JPEG) para que pese unos 100 KB y no gaste datos ni espacio.
-  function comprimirFoto(file){
+  function comprimirFoto(file, lado, tope){
+    lado = lado || 1000; tope = tope || 220000;
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function(){
-        var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1000 / Math.max(w, h));
+        var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, lado / Math.max(w, h));
         var cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
-        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
         var q = 0.7, d = cv.toDataURL("image/jpeg", q);
-        while (d.length > 220000 && q > 0.35){ q -= 0.1; d = cv.toDataURL("image/jpeg", q); }
-        res(d);
+        while (d.length > tope && q > 0.35){ q -= 0.1; d = cv.toDataURL("image/jpeg", q); }
+        while (d.length > tope && cv.width > 400){ cv.width = Math.round(cv.width * 0.85); cv.height = Math.round(cv.height * 0.85); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); d = cv.toDataURL("image/jpeg", q); }
+        URL.revokeObjectURL(url); res(d);
       };
       im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("img")); };
       im.src = url;
@@ -7105,10 +7131,77 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   $("stMotivo").onchange = stAyuda;
   function abrirStock(p){ stProd = p; $("stTitle").textContent = "Stock de " + p.nombre; $("stMotivo").value = "Compra"; stAyuda(); $("stCant").value = ""; $("stSheet").hidden = false; $("stCant").focus(); }
   $("stCancel").onclick = function(){ $("stSheet").hidden = true; };
+  /* Fotos de productos (envase y etiqueta): productos/{id}.fotos = ids de documentos en «fotos». Las sube y quita el dueño (regla de «productos»).
+     Más grandes que las demás para que la letra de la etiqueta se lea; el tope respeta los 400.000 caracteres de la regla de «fotos». */
+  var PF_MAX = 6, npFotos = [], pfProd = null, pfAbierto = "", pfQuitar = "", pfOcupado = false;
+  function fvAbrir(src, titulo){ var im = $("fvImg"); im.src = src; im.alt = titulo; im.style.width = "100%"; $("fvTitle").textContent = titulo; $("fvSheet").hidden = false; }
+  $("fvImg").onclick = function(){ this.style.width = this.style.width === "100%" ? "260%" : "100%"; };
+  $("fvCerrar").onclick = function(){ $("fvSheet").hidden = true; };
+  function pfImagen(titulo){ var im = el("img"); im.alt = titulo; im.style.cssText = "width:100%;border-radius:14px;margin-top:8px"; im.onclick = function(){ if (im.src) fvAbrir(im.src, titulo); }; return im; }
+  async function pfLeer(files, libres){
+    var fs = Array.prototype.slice.call(files || []), out = [];
+    if (fs.length > libres) toast("Máximo " + PF_MAX + " fotos por producto.");
+    for (var i = 0; i < Math.min(fs.length, libres); i++){
+      try { out.push(await comprimirFoto(fs[i], 1800, 370000)); } catch (err){ toast("No se pudo leer la foto. Prueba con otra."); }
+    }
+    return out;
+  }
+  async function pfSubir(d){ var fr = S.db.collection("fotos").doc(); await fr.set({ data: d, ts: new Date().toISOString(), uid: S.uid, por: S.nombre }); fotosCache[fr.id] = d; return fr.id; }
+  function pintaNpFotos(){
+    var v = $("npFotoVista"); v.replaceChildren();
+    npFotos.forEach(function(x, i){
+      var im = pfImagen("Foto " + (i + 1)); im.src = x.d; v.appendChild(im);
+      var q = el("button", "link", "Quitar foto " + (i + 1)); q.type = "button"; q.onclick = function(){ npFotos.splice(npFotos.indexOf(x), 1); pintaNpFotos(); }; v.appendChild(q);
+    });
+    $("npFotoBtn").hidden = $("npCamBtn").hidden = npFotos.length >= PF_MAX;
+  }
+  $("npFotoBtn").onclick = function(){ $("npFoto").click(); };
+  $("npCamBtn").onclick = function(){ $("npFotoC").click(); };
+  $("npFoto").onchange = $("npFotoC").onchange = async function(){
+    var fs = Array.prototype.slice.call(this.files || []); this.value = "";
+    $("npOk").disabled = true; $("npFotoBtn").disabled = $("npCamBtn").disabled = true;
+    (await pfLeer(fs, PF_MAX - npFotos.length)).forEach(function(d){ npFotos.push({ d: d }); });
+    $("npOk").disabled = false; $("npFotoBtn").disabled = $("npCamBtn").disabled = false; pintaNpFotos();
+  };
+  function pfActual(id){ return S.productos.filter(function(x){ return x.id === id; })[0]; }
+  $("pfFoto").onchange = $("pfFotoC").onchange = async function(){
+    var fs = Array.prototype.slice.call(this.files || []), id = pfProd; this.value = "";
+    var p = pfActual(id); if (!p || !fs.length || pfOcupado) return;
+    pfOcupado = true; render();
+    try {
+      var nuevas = await pfLeer(fs, PF_MAX - (p.fotos || []).length), ids = [];
+      for (var i = 0; i < nuevas.length; i++) ids.push(await pfSubir(nuevas[i]));
+      if (ids.length){ await S.db.doc("productos/" + id).update({ fotos: ((pfActual(id) || p).fotos || []).concat(ids) }); pfAbierto = id; toast(ids.length === 1 ? "Foto guardada" : "Fotos guardadas"); }
+    } catch (e){ toast("No se pudo guardar la foto. Intenta de nuevo."); }
+    pfOcupado = false; render();
+  };
+  function pfBloque(bx, p){
+    var ids = p.fotos || [];
+    if (ids.length){
+      var ver = el("button", "link", pfAbierto === p.id ? "Ocultar fotos" : "Ver fotos (" + ids.length + ")"); ver.type = "button"; ver.onclick = function(){ pfAbierto = pfAbierto === p.id ? "" : p.id; pfQuitar = ""; render(); }; bx.appendChild(ver);
+      if (pfAbierto === p.id) ids.forEach(function(fid, i){
+        var im = pfImagen("Foto " + (i + 1) + " de " + p.nombre); bx.appendChild(im);
+        if (fotosCache[fid]) im.src = fotosCache[fid]; else acFotoCarga(fid).then(function(d){ if (d) im.src = d; }).catch(function(){ toast("No se pudo cargar la foto."); });
+        if (!S.owner || S.noWrite) return;
+        var q = el("button", "link", pfQuitar === fid ? "Confirmar: quitar foto " + (i + 1) : "Quitar foto " + (i + 1)); q.type = "button";
+        q.onclick = async function(){
+          if (pfQuitar !== fid){ pfQuitar = fid; render(); return; }
+          pfQuitar = "";
+          try { await S.db.doc("productos/" + p.id).update({ fotos: ((pfActual(p.id) || p).fotos || []).filter(function(z){ return z !== fid; }) }); toast("Foto quitada"); } catch (e){ toast("No se pudo quitar. Intenta de nuevo."); }
+        };
+        bx.appendChild(q);
+      });
+    }
+    if (S.owner && !S.noWrite && ids.length < PF_MAX){
+      [["Tomar foto del envase o etiqueta", "pfFotoC"], ["Elegir fotos de la galería", "pfFoto"]].forEach(function(o){
+        var ag = el("button", null, pfOcupado ? "Guardando fotos…" : o[0]); ag.type = "button"; ag.disabled = pfOcupado; ag.onclick = function(){ pfProd = p.id; $(o[1]).click(); }; bx.appendChild(ag);
+      });
+    }
+  }
   /* Producto nuevo (solo dueño): queda en la bodega con su stock de partida. */
   $("npUnidad").onchange = function(){ $("npStockL").textContent = "Cantidad que hay ahora (" + $("npUnidad").value + ")"; };
   $("npCancel").onclick = function(){ $("npSheet").hidden = true; };
-  function abrirNuevoProd(){ ["npNombre", "npStock", "npLote", "npVence", "npRein"].forEach(function(i){ $(i).value = ""; }); $("npTipo").value = "Fertilizante"; $("npUnidad").value = "kg"; $("npStockL").textContent = "Cantidad que hay ahora (kg)"; $("npSheet").hidden = false; $("npNombre").focus(); }
+  function abrirNuevoProd(){ ["npNombre", "npStock", "npLote", "npVence", "npRein"].forEach(function(i){ $(i).value = ""; }); $("npTipo").value = "Fertilizante"; $("npUnidad").value = "kg"; $("npStockL").textContent = "Cantidad que hay ahora (kg)"; npFotos = []; pintaNpFotos(); $("npSheet").hidden = false; $("npNombre").focus(); }
   $("npOk").onclick = async function(){
     var nom = $("npNombre").value.trim(); if (!nom){ toast("Escribe el nombre del producto."); return; }
     if (S.productos.some(function(x){ return String(x.nombre || "").toLowerCase() === nom.toLowerCase(); })){ toast("Ese producto ya está en la bodega: desliza su fila y toca «Ajustar stock»."); return; }
@@ -7117,7 +7210,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var d = { nombre: nom, tipo: $("npTipo").value, unidad: $("npUnidad").value, stockInicial: st, orden: orden, carencias: {}, ficha: [], alertaJovenes: false };
     if ($("npLote").value.trim()) d.lote = $("npLote").value.trim(); if ($("npVence").value) d.vence = $("npVence").value; if (rein > 0) d.reingresoH = rein;
     var b = $("npOk"); b.disabled = true;
-    try { await S.db.collection("productos").add(d); $("npSheet").hidden = true; toast("Producto agregado a la bodega"); } catch (e){ toast("No se pudo guardar. Intenta de nuevo."); }
+    try {
+      var fids = []; for (var i = 0; i < npFotos.length; i++){ if (!npFotos[i].id) npFotos[i].id = await pfSubir(npFotos[i].d); fids.push(npFotos[i].id); }
+      if (fids.length) d.fotos = fids;
+      await S.db.collection("productos").add(d); $("npSheet").hidden = true; toast("Producto agregado a la bodega"); } catch (e){ toast("No se pudo guardar. Intenta de nuevo."); }
     b.disabled = false;
   };
   $("stOk").onclick = async function(){
@@ -8811,11 +8907,12 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
         var rs = el("div", "rows"); p.ficha.forEach(function(x){ var r = el("div", "row"); r.style.display = "block"; r.appendChild(el("b", null, x.k)); r.appendChild(el("p", "sub", x.v)); rs.appendChild(r); });
         dt.appendChild(rs); bx.appendChild(dt);
       }
+      pfBloque(bx, p);
       if (S.manager){ var sb = el("button", null, "Ajustar stock"); sb.type = "button"; sb.onclick = function(){ abrirStock(p); }; bx.appendChild(sb); }
       lista.appendChild(bx);
     });
     bod.appendChild(lista);
-    if (S.manager && S.productos.length) bod.appendChild(el("p", "note", "Desliza una fila hacia la izquierda para ajustar su stock. Toca la fila para ver lote, vencimiento y ficha."));
+    if (S.manager && S.productos.length) bod.appendChild(el("p", "note", "Desliza una fila hacia la izquierda para ajustar su stock. Toca la fila para ver lote, vencimiento, ficha y fotos."));
     if (S.owner){ var nb0 = el("button", "primary", "Agregar producto nuevo"); nb0.type = "button"; nb0.onclick = abrirNuevoProd; bod.appendChild(nb0); }
     f.appendChild(bod);
     f.appendChild(buildPlan());

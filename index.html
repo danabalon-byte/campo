@@ -459,6 +459,7 @@ html.sol[data-theme="dark"]{--muted:#D3DED4; --line:#4A5E4D; --fg:#F4F8F0}
 .rg-nav button{min-height:48px; font-size:22px; padding:0}
 .rg-nav .rg-mes:disabled{opacity:1; color:var(--fg)}
 .rg-nav .rg-mes{min-height:48px; font-size:16px; font-weight:700}
+.rg-turnos select{min-width:104px}
 .rg-turnos{display:grid; gap:8px; padding:12px 14px; border:1px solid var(--line); border-radius:16px; background:var(--surface)}
 .rg-tr{display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; font-size:15px}
 .rg-tr select{min-height:40px; padding:4px 8px; font-size:15px}
@@ -1543,7 +1544,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       <p class="note" id="rgCalNota"></p><button type="button" class="small" id="rgLimpia">Quitar la selección</button></div>
     <div class="field" id="rgDowF"><label id="rgDowL">Días de la semana</label><div class="rg-dow" id="rgDow" role="group" aria-label="Días de la semana"></div><p class="note">Elige los días y se marcan solos en el calendario (próximas 4 semanas, o hasta «Repetir hasta»). Después puedes quitar o agregar días tocando el calendario.</p></div>
     <div class="field" id="rgEtF" style="display:none"><p class="note" id="rgEtT"></p><button type="button" class="small" id="rgEtUsa">Usar esas horas</button></div>
-    <div class="field"><label for="rgHoras" id="rgHorasL">Horas de riego</label><select id="rgHoras"></select></div>
+    <div class="field"><label for="rgHoras" id="rgHorasL">Horas de riego</label><select id="rgHoras"></select>
+      <p class="note" style="margin:8px 0 4px">O escribe el tiempo exacto (reemplaza a la lista):</p>
+      <div style="display:flex;gap:8px;align-items:center"><input type="text" id="rgManH" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Horas exactas" style="flex:1;min-width:0"><span>h</span><input type="text" id="rgManM" inputmode="numeric" maxlength="2" placeholder="00" aria-label="Minutos exactos" style="flex:1;min-width:0"><span>min</span></div></div>
     <div class="field" id="rgHoraF"><label for="rgHora" id="rgHoraL">Hora de inicio (opcional)</label><input type="time" id="rgHora"></div>
     <div id="rgTurnos" class="rg-turnos" style="display:none"></div>
     <div class="field" id="rgCruceF" style="display:none"><label for="rgCruceM">Estos riegos se cruzan con otros: ¿por qué se programan así?</label><select id="rgCruceM"><option value="">Elige el motivo</option><option>Corte o falla de energía</option><option>Recuperar un riego atrasado</option><option>Poca agua disponible esa semana</option><option>Indicación del asesor</option><option>Otro</option></select><input type="text" id="rgCruceT" maxlength="120" placeholder="Explica en una frase" aria-label="Explicación del cruce"><p class="note warn">Solo lo autorizan Diego o Yolanda y queda anotado en la tarea. Los riegos que arma la app solos nunca se cruzan: van uno tras otro.</p></div>
@@ -2738,8 +2741,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* Guía de uso. Cada paso: [título, texto, desde qué versión de la guía existe, quién lo ve ("" todos, "manager" editoras, "owner" dueño)].
      REGLA: si cambias pantallas, botones o campos, actualiza los pasos que los nombran, sube GUIA_V y agrega o corrige pasos con la versión nueva:
      así las personas que ya vieron la guía reciben solo las novedades. Los nombres entre «» deben existir en la app (lo revisa test/run12.js). */
-  var GUIA_V = 103;
+  var GUIA_V = 105;
   var GUIA = [
+    ["Tiempo de riego exacto", "En «Registrar riego» (o al programar o corregir), debajo de la lista de horas hay dos casilleros para escribir horas y minutos, por ejemplo 2 h 20 min. Lo que escribas ahí reemplaza a la lista.", 105, ""],
+    ["Quitar un producto del inventario", "En «Aplicar», toca el producto en la «Bodega» y luego «Quitar del inventario». Pide dos confirmaciones. El historial se conserva y puedes recuperarlo en «Productos quitados» con «Restaurar».", 104, "owner"],
     ["Actualizar el estado del riego", "En «Riego», «Riego de la semana · nogales» muestra lo regado en los últimos 7 días frente a lo que pide la evapotranspiración, sector por sector. Toca «Actualizar información» (también está en la alarma de déficit) para recalcular.", 103, "manager"],
     ["Reprogramar tocando la tarea", "En «Agenda», en la vista «Día» o «Semana», toca una tarea pendiente para reprogramarla: elige el nuevo día (y la hora si es un riego) y toca «Guardar cambio». Si te equivocas, toca «Deshacer».", 103, "manager"],
     ["Fotos de productos", "En «Aplicar», toca un producto de la «Bodega»: con «Ver fotos» se ven el envase y la etiqueta, y al tocar una foto se amplía. Diego agrega fotos con «Tomar foto del envase o etiqueta» o «Elegir fotos de la galería», y también al crear un producto con «Agregar producto nuevo» (hasta 6 por producto).", 102, ""],
@@ -2865,6 +2870,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function guiaVista(){ try { return Number(localStorage.getItem("guia_v")) || (localStorage.getItem("guia1") ? 1 : 0); } catch (e){ return 0; } }
   /* Novedades: lista corta de lo que cambió en cada versión. Cada una apunta a un paso de la guía (mismo título), que también define quién la ve. */
   var NOVEDADES = [
+    { v: 105, f: "2026-12-29", t: "Tiempo de riego exacto", d: "Puedes escribir horas y minutos, sin depender de la lista de media en media hora.", g: "Tiempo de riego exacto" },
+    { v: 104, f: "2026-12-24", t: "Quitar productos de la bodega", d: "Con doble confirmación, y se pueden restaurar.", g: "Quitar un producto del inventario" },
     { v: 103, f: "2026-12-24", t: "Déficit de riego al día", d: "El cálculo cuenta los riegos hasta hoy y muestra cada sector. Hay un botón «Actualizar información».", g: "Actualizar el estado del riego" },
     { v: 103, f: "2026-12-24", t: "Reprogramar más fácil", d: "En «Agenda», toca una tarea pendiente para cambiarle el día o la hora.", g: "Reprogramar tocando la tarea" },
     { v: 102, f: "2026-12-24", t: "Fotos de productos", d: "Cada producto de la bodega puede tener hasta 6 fotos del envase y la etiqueta, también al crearlo.", g: "Fotos de productos" },
@@ -7002,7 +7009,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     return { n: tot, est: est, falta: falta && !tot, des: des, cu: null };
   }
   function arbTxt(a){ return a.falta ? "" : nf(a.n, 0) + (a.n === 1 ? " árbol" : " árboles") + (a.est ? " (estimado por el marco)" : ""); }
-  function prodById(id){ return S.productos.filter(function(p){ return p.id === id; })[0]; }
+  function prodById(id){ return (S.prodTodos || S.productos).filter(function(p){ return p.id === id; })[0]; }
   function pSel(){ return prodById($("apProd").value); }
   function p2Sel(){ return $("apProd2").value ? prodById($("apProd2").value) : null; }
   /* «Acumulador»: lugar solo para aplicaciones (alguicida, limpieza). No es un cuartel: no tiene especie, hectáreas ni árboles,
@@ -7089,8 +7096,8 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     ["apHa", "apDosis", "apDosis2", "apAgua", "apAguaTot", "apTanque", "apBombas", "apCant", "apCant2", "apNotas"].forEach(function(id){ $(id).value = ""; });
     man = { c1: false, c2: false, aw: false, tk: false, mo: false }; apForzar = false; apDup = false; $("apOk").textContent = "Guardar aplicación";
     if (apPlan){
-      if (prodById(apPlan.productoId)) $("apProd").value = apPlan.productoId;
-      if (apPlan.productoId2 && prodById(apPlan.productoId2)) $("apProd2").value = apPlan.productoId2;
+      if (pfActual(apPlan.productoId)) $("apProd").value = apPlan.productoId;
+      if (apPlan.productoId2 && pfActual(apPlan.productoId2)) $("apProd2").value = apPlan.productoId2;
       $("apSector").value = apPlan.sectorId || ""; $("apSector").onchange();
       if (apPlan.equipo && EQUIPOS.indexOf(apPlan.equipo) >= 0) $("apEquipo").value = apPlan.equipo;
       if (apPlan.bombas) $("apBombas").value = String(apPlan.bombas).replace(".", ",");
@@ -7221,12 +7228,49 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       });
     }
   }
+  /* Quitar un producto del inventario (solo dueño, doble confirmación). No se borra: queda con retirado=true para no perder
+     compras ni aplicaciones registradas, y se puede restaurar. */
+  var qpId = "", qpPaso = 0, qpOcupado = false;
+  function qpPendientes(id){
+    return (S.plan || []).filter(function(t){ return t.estado === "pendiente" && (t.productoId === id || t.productoId2 === id); }).length;
+  }
+  async function qpGuardar(id, datos, msg, fallo){
+    if (qpOcupado) return false; qpOcupado = true; var ok = false;
+    try { await S.db.doc("productos/" + id).update(datos); ok = true; toast(msg); } catch (e){ toast(fallo); }
+    qpOcupado = false; render(); return ok;
+  }
+  function qpBloque(bx, p){
+    if (!S.owner || S.noWrite) return;
+    function boton(txt, cls, fn){ var b = el("button", cls, txt); b.type = "button"; b.onclick = fn; bx.appendChild(b); return b; }
+    function cancelar(){ boton("Cancelar, dejar el producto", "primary", function(){ qpId = ""; qpPaso = 0; render(); }); }
+    if (qpId !== p.id){ boton("Quitar del inventario", "link", function(){ qpId = p.id; qpPaso = 1; render(); }); return; }
+    if (qpPaso === 1){
+      var n = qpPendientes(p.id);
+      bx.appendChild(el("p", "note", "¿Quitar «" + p.nombre + "» del inventario? Quedan " + nf(stockDe(p), 2) + " " + p.unidad + "." + (n ? " Está en " + n + (n === 1 ? " aplicación agendada pendiente." : " aplicaciones agendadas pendientes.") : "") + " El historial se conserva."));
+      cancelar();
+      boton("Continuar (paso 1 de 2)", null, function(){ qpPaso = 2; render(); });
+    } else {
+      bx.appendChild(el("p", "note", "Última confirmación: «" + p.nombre + "» dejará de aparecer en la bodega y en las listas para aplicar."));
+      boton("Sí, quitar «" + p.nombre + "»", null, function(){ qpId = ""; qpPaso = 0; S.bdSel = ""; qpGuardar(p.id, { retirado: true, retiradoTs: new Date().toISOString(), retiradoPor: S.nombre || "" }, "Producto quitado del inventario", "No se pudo quitar. Intenta de nuevo."); });
+      cancelar();
+    }
+  }
+  function qpLista(bod){
+    var q = (S.prodTodos || []).filter(function(p){ return p.retirado; }); if (!S.owner || !q.length) return;
+    var dt = document.createElement("details"); dt.appendChild(el("summary", null, "Productos quitados (" + q.length + ")"));
+    q.forEach(function(p){
+      dt.appendChild(el("p", "note", p.nombre + " · " + nf(stockDe(p), 2) + " " + p.unidad + (p.retiradoTs ? " · quitado el " + fmtD2(fecha(new Date(p.retiradoTs))) : "")));
+      var b = el("button", null, "Restaurar " + p.nombre); b.type = "button"; b.disabled = !!S.noWrite; b.onclick = function(){ qpGuardar(p.id, { retirado: false }, "Producto de vuelta en la bodega", "No se pudo restaurar. Intenta de nuevo."); }; dt.appendChild(b);
+    });
+    bod.appendChild(dt);
+  }
   /* Producto nuevo (solo dueño): queda en la bodega con su stock de partida. */
   $("npUnidad").onchange = function(){ $("npStockL").textContent = "Cantidad que hay ahora (" + $("npUnidad").value + ")"; };
   $("npCancel").onclick = function(){ $("npSheet").hidden = true; };
   function abrirNuevoProd(){ ["npNombre", "npStock", "npLote", "npVence", "npRein"].forEach(function(i){ $(i).value = ""; }); $("npTipo").value = "Fertilizante"; $("npUnidad").value = "kg"; $("npStockL").textContent = "Cantidad que hay ahora (kg)"; npFotos = []; pintaNpFotos(); $("npSheet").hidden = false; $("npNombre").focus(); }
   $("npOk").onclick = async function(){
     var nom = $("npNombre").value.trim(); if (!nom){ toast("Escribe el nombre del producto."); return; }
+    if ((S.prodTodos || []).some(function(x){ return x.retirado && String(x.nombre || "").toLowerCase() === nom.toLowerCase(); })){ toast("Ese producto está en «Productos quitados», al final de la bodega: restáuralo."); return; }
     if (S.productos.some(function(x){ return String(x.nombre || "").toLowerCase() === nom.toLowerCase(); })){ toast("Ese producto ya está en la bodega: desliza su fila y toca «Ajustar stock»."); return; }
     var st = numI($("npStock")); if (st == null || st < 0){ toast("Escribe cuánto hay ahora (puede ser 0)."); return; }
     var orden = S.productos.reduce(function(m, x){ return Math.max(m, x.orden || 0); }, 0) + 1, rein = numI($("npRein"));
@@ -7511,12 +7555,12 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   function demandaM3h(c){ return c && c.ha && c.especie !== "Limón" && c.especie !== "Vivero" ? c.ha * M3H_HA : null; }
   function rgSel(){ var v = $("rgSector").value; if (v === "grp:nogal") return rgGrupo()[0]; if (v === "grp:limon") return limSecs()[0]; return S.cuarteles.filter(function(c){ return c.id === v; })[0]; }
   function rgEstim(){
-    var c = rgSel(), hr = parseFloat($("rgHoras").value), d = demandaM3h(c), t = $("rgCalc");
-    if (d){ t.textContent = "Estimado: " + nf(d * hr, 0) + " m³ (" + nf(d, 1) + " m³/h × " + nf(hr, 1) + " h)"; t.hidden = false; }
+    var c = rgSel(), hr = rgVal(), d = demandaM3h(c), t = $("rgCalc");
+    if (d && hr > 0){ t.textContent = "Estimado: " + nf(d * hr, 0) + " m³ (" + nf(d, 1) + " m³/h × " + nf(hr, 1) + " h)"; t.hidden = false; }
     else { t.textContent = esViv(c) ? "Riego manual con manguera: no se calcula el agua. En las notas anota qué se regó." : "No hay estimación para este sector. Si tienes medidor, escribe los m³."; t.hidden = false; }
     return d ? d * hr : null;
   }
-  $("rgSector").onchange = function(){ rgHrsSec = {}; if (rgEsGrp() && !$("rgHora").value) $("rgHora").value = "09:00"; rgHorasPara(); rgEstim(); rgAjusta(); rgDibuja(); frRecalc(); }; $("rgHoras").onchange = function(){ rgHrsSec = {}; rgEstim(); rgBoton(); };
+  $("rgSector").onchange = function(){ rgHrsSec = {}; if (rgEsGrp() && !$("rgHora").value) $("rgHora").value = "09:00"; rgHorasPara(); rgEstim(); rgAjusta(); rgDibuja(); frRecalc(); }; $("rgHoras").onchange = function(){ rgManLimpia(); rgHrsSec = {}; rgEstim(); rgBoton(); };
   function rgHorasPara(){
     var v = esViv(rgSel()), hs = [], i, sel = $("rgHoras").value;
     if (v){ hs.push({ value: "0.25", label: "15 minutos" }); hs.push({ value: "0.5", label: "30 minutos" }); hs.push({ value: "0.75", label: "45 minutos" }); for (i = 2; i <= 16; i++) hs.push({ value: String(i / 2), label: nf(i / 2, 1) + (i === 2 ? " hora" : " horas") }); }
@@ -7566,7 +7610,18 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     rgHoraMan = !!o.hora; $("rgHora").value = o.hora || "";
     rgAplicaDow(); rgEstim();
   }
+  /* Tiempo exacto escrito a mano: si hay algo en los casilleros, manda sobre la lista. NaN = mal escrito. */
+  function rgManHay(){ return !!($("rgManH").value.trim() || $("rgManM").value.trim()); }
+  function rgVal(){
+    if (!rgManHay()) return parseFloat($("rgHoras").value);
+    var a = $("rgManH").value.trim() || "0", b = $("rgManM").value.trim() || "0";
+    if (!/^\d+$/.test(a) || !/^\d+$/.test(b) || +b > 59) return NaN;
+    var t = +a * 60 + +b; return t > 0 && t <= 1440 ? Math.round(t / 60 * 10000) / 10000 : NaN;
+  }
+  function rgManLimpia(){ $("rgManH").value = ""; $("rgManM").value = ""; }
+  $("rgManH").oninput = $("rgManM").oninput = function(){ rgHrsSec = {}; rgEstim(); rgBoton(); };
   function rgSetHoras(h){
+    rgManLimpia();
     var v = String(h), sl = $("rgHoras");
     if (!Array.prototype.some.call(sl.options, function(o){ return o.value === v; })){ var o = document.createElement("option"); o.value = v; o.textContent = rgHtxt(Number(h)); sl.appendChild(o); }
     sl.value = v;
@@ -7583,7 +7638,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   }
   /* Turnos del grupo de nogales: el programador corre el sector 1 y sigue en orden, sin pausas. */
   function rgTurnos(){
-    var hr = parseFloat($("rgHoras").value) || 0, t = hmMin($("rgHora").value), out = [];
+    var hr = rgVal() || 0, t = hmMin($("rgHora").value), out = [];
     rgGrupo().forEach(function(c){
       var h = rgHrsSec[c.id] != null ? rgHrsSec[c.id] : hr, ini = t, fin = t == null ? null : t + Math.round(h * 60);
       out.push({ c: c, h: h, ini: ini, fin: fin }); if (t != null) t = fin;
@@ -7600,7 +7655,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     return minHm(m);
   }
   function rgLoteArma(){
-    var c = rgSel(), grp = rgEsGrp(), hr = parseFloat($("rgHoras").value), lote = [], ini1 = hmMin($("rgHora").value);
+    var c = rgSel(), grp = rgEsGrp(), hr = rgVal(), lote = [], ini1 = hmMin($("rgHora").value);
     if (!c || !rgDias.length) return lote;
     var tr = grp ? rgTurnos() : null;
     rgFechasProg().filter(function(f){ return f >= fecha(); }).forEach(function(f){
@@ -7754,7 +7809,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     tr.forEach(function(x){
       var row = el("div", "rg-tr"); row.appendChild(el("span", null, x.c.nombre));
       var sl = document.createElement("select"); sl.setAttribute("aria-label", "Horas de " + x.c.nombre);
-      var i, hs = []; for (i = 1; i <= 16; i++) hs.push({ value: String(i / 2), label: nf(i / 2, 1) + " h" }); fill(sl, hs, String(x.h)); if (sl.value !== String(x.h)){ var o = document.createElement("option"); o.value = String(x.h); o.textContent = nf(x.h, 1) + " h"; sl.appendChild(o); sl.value = String(x.h); }
+      var i, hs = []; for (i = 1; i <= 16; i++) hs.push({ value: String(i / 2), label: nf(i / 2, 1) + " h" }); fill(sl, hs, String(x.h)); if (sl.value !== String(x.h)){ var o = document.createElement("option"); o.value = String(x.h); o.textContent = rgHm(x.h) + " h"; sl.appendChild(o); sl.value = String(x.h); }
       sl.onchange = function(){ rgHrsSec[x.c.id] = parseFloat(sl.value); rgBoton(); };
       row.appendChild(sl);
       row.appendChild(el("b", null, prog && x.ini != null ? horaTxt(x.ini, x.fin) : ""));
@@ -7847,7 +7902,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var hoy = fecha();
     rgDias = []; rgMes = hoy.slice(0, 7);
     var hs = []; for (var i = 1; i <= 16; i++) hs.push({ value: String(i / 2), label: nf(i / 2, 1) + (i === 2 ? " hora" : " horas") });
-    fill($("rgHoras"), hs, "3"); rgHorasPara();
+    fill($("rgHoras"), hs, "3"); rgHorasPara(); rgManLimpia();
     var nombres = {}; nombres[S.nombre] = 1; Object.keys(S.team).forEach(function(k){ if (S.team[k].nombre) nombres[S.team[k].nombre] = 1; });
     fill($("rgQuien"), [{ value: "", label: "Sin asignar" }, { value: "Todo el equipo", label: "Todo el equipo" }].concat(Object.keys(nombres).sort().map(function(n){ return { value: n, label: n }; })));
     $("rgRep").value = "0"; $("rgHasta").value = ""; $("rgHasta").min = addDays(hoy, 1); $("rgHasta").onchange = function(){ if (Object.keys(rgDow).some(function(k){ return rgDow[k]; })) rgAplicaDow(); }; $("rgHora").value = ""; rgHoraMan = false;
@@ -7893,8 +7948,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   };
   $("rgOk").onclick = async function(){
     var c = rgSel(); if (!c) return;
-    var b = $("rgOk"), hoy = fecha(), hr = parseFloat($("rgHoras").value), ahora = new Date().toISOString(), grp = rgEsGrp(), grpL = rgEsGrpL();
+    var b = $("rgOk"), hoy = fecha(), hr = rgVal(), ahora = new Date().toISOString(), grp = rgEsGrp(), grpL = rgEsGrpL();
     if (!rgDias.length){ toast("Toca al menos un día en el calendario."); return; }
+    if (!(hr > 0)){ toast("Revisa el tiempo escrito: horas y minutos (0 a 59)."); $("rgManM").focus(); return; }
     if (rgEditT){
       b.disabled = true;
       try {
@@ -8954,7 +9010,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       var op = S.bdSel === p.id, rb = el("button", "ml-r bd-r" + (op ? " open" : "")); rb.type = "button"; rb.setAttribute("aria-expanded", op ? "true" : "false");
       var nm = el("span", "n"); nm.appendChild(el("b", null, p.nombre)); nm.appendChild(el("small", null, S.bdTipoF ? (p.vence ? "Vence " + fmtD2(p.vence) : "") : (p.tipo || "Producto") + (p.vence ? " · vence " + fmtD2(p.vence) : ""))); var cv = cob[p.id], cvt = cv ? frCobTxt(cv) : ""; if (cvt){ var cs = el("small", "bd-al", cvt); if (cv.total > 0 ? cv.n < cv.total : cv.cap === 0) cs.style.color = "var(--warn, #B4331F)"; nm.appendChild(cs); } rb.appendChild(nm);
       var stv = el("span", "st"); stv.appendChild(document.createTextNode(nf(stockDe(p), 2).replace(/,00$/, ""))); stv.appendChild(el("em", null, " " + p.unidad)); rb.appendChild(stv);
-      var onTap = function(){ S.bdSel = op ? "" : p.id; render(); };
+      var onTap = function(){ S.bdSel = op ? "" : p.id; qpId = ""; qpPaso = 0; render(); };
       if (S.manager) lista.appendChild(filaDeslizable(rb, onTap, [["Ajustar stock", "", function(){ abrirStock(p); }]])); else { rb.onclick = onTap; lista.appendChild(rb); }
       if (!op) return;
       var bx = el("div", "ml-det"), det = [p.vence ? "Vence " + fmtD2(p.vence) : null, p.lote ? "Lote " + p.lote : null].filter(Boolean).join(" · ");
@@ -8966,11 +9022,13 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       }
       pfBloque(bx, p);
       if (S.manager){ var sb = el("button", null, "Ajustar stock"); sb.type = "button"; sb.onclick = function(){ abrirStock(p); }; bx.appendChild(sb); }
+      qpBloque(bx, p);
       lista.appendChild(bx);
     });
     bod.appendChild(lista);
     if (S.manager && S.productos.length) bod.appendChild(el("p", "note", "Desliza una fila hacia la izquierda para ajustar su stock. Toca la fila para ver lote, vencimiento, ficha y fotos."));
     if (S.owner){ var nb0 = el("button", "primary", "Agregar producto nuevo"); nb0.type = "button"; nb0.onclick = abrirNuevoProd; bod.appendChild(nb0); }
+    qpLista(bod);
     f.appendChild(bod);
     f.appendChild(buildPlan());
     var pend = S.solicitudes.filter(function(x){ return x.estado === "pendiente"; });
@@ -13279,7 +13337,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       S.arboles = s.docs.map(function(d){ return Object.assign({}, d.data(), { id: d.id }); }); render(); huRefrescar();
     }, function(){});
     db.collection("productos").onSnapshot(function(s){
-      S.productos = s.docs.map(function(d){ return Object.assign({}, d.data(), { id: d.id }); }); render();
+      S.prodTodos = s.docs.map(function(d){ return Object.assign({}, d.data(), { id: d.id }); }); S.productos = S.prodTodos.filter(function(p){ return !p.retirado; }); render();
     }, function(){});
     db.collection("aplicaciones").orderBy("ts", "desc").limit(1000).onSnapshot(function(s){
       S.aplicaciones = s.docs.map(function(d){ return Object.assign({}, d.data(), { id: d.id }); }); render();

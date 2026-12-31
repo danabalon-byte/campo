@@ -2437,9 +2437,12 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     if (!(S.manager && !S.owner)) return;
     try { S.db.collection("avisos").add({ tipo: tipo, texto: texto, por: S.nombre, uid: S.uid, ts: new Date().toISOString(), enviado: false }).catch(function(){}); } catch (e){}
   }
+  /* Paso secundario que no se guardó: se avisa después del mensaje principal para que no quede oculto. */
+  function sinGuardar(e, msg){ try { console.warn(msg, e); } catch (x){} setTimeout(function(){ toast(msg); }, 2600); }
   function toast(msg){
     var t = $("toast"); t.hidden = false; t.replaceChildren();
-    if (/(registrad|guardad|aprobad|cancelad|enviad|agregad|agendad|actualizad|listo)/i.test(msg)){
+    var aviso = /, pero /i.test(msg);
+    if (!aviso && /(registrad|guardad|aprobad|cancelad|enviad|agregad|agendad|actualizad|listo)/i.test(msg)){
       var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
       sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("class", "tick"); sv.setAttribute("aria-hidden", "true");
       var c1 = document.createElementNS(NS, "circle"); c1.setAttribute("cx", "12"); c1.setAttribute("cy", "12"); c1.setAttribute("r", "10"); c1.setAttribute("class", "tk-c");
@@ -2448,10 +2451,10 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       try { if (navigator.vibrate) navigator.vibrate(25); } catch (e0) {}
     }
     t.appendChild(document.createTextNode(msg));
-    clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; }, 3500);
+    clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; }, aviso ? 7000 : 3500);
     try {
       var ub = window.__ub;
-      if (ub && ub.isConnected && ub.offsetWidth >= 120 && !ub.closest(".nav") && !/(pl-b|hy-c|ag-ck|tm-ref)/.test(ub.className) && /(registrad|guardad|aprobad|enviad|agregad|agendad|actualizad|listo)/i.test(msg)){
+      if (!aviso && ub && ub.isConnected && ub.offsetWidth >= 120 && !ub.closest(".nav") && !/(pl-b|hy-c|ag-ck|tm-ref)/.test(ub.className) && /(registrad|guardad|aprobad|enviad|agregad|agendad|actualizad|listo)/i.test(msg)){
         ub.classList.remove("btn-ok"); void ub.offsetWidth; ub.classList.add("btn-ok"); setTimeout(function(){ ub.classList.remove("btn-ok"); }, 1200);
       }
     } catch (e1) {}
@@ -4395,7 +4398,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
         try {
           await S.db.doc("aplicaciones/" + x.id).delete();
           var pl = S.plan.filter(function(q){ return q.aplicacionId === x.id; })[0];
-          if (pl){ try { await S.db.doc("plan/" + pl.id).update({ estado: "pendiente", aplicacionId: "" }); } catch (e5){} }
+          if (pl){ try { await S.db.doc("plan/" + pl.id).update({ estado: "pendiente", aplicacionId: "" }); } catch (e5){ sinGuardar(e5, "Se anuló la aplicación, pero el plan no volvió a «pendiente». Revísalo en el plan."); } }
           $("avSheet").hidden = true; toast("Aplicación anulada. El stock se recuperó.");
         } catch (err){ toast("No se pudo anular."); }
       };
@@ -6050,7 +6053,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
       if (v != null) ev.valor = v;
       if (pzPre && pzPre.lecId) ev.lecId = pzPre.lecId;
       await S.db.collection("pozoEventos").add(ev);
-      if (pzPre && pzPre.lecId && S.owner && hr !== pzPre.hora){ try { await S.db.doc("lecturas/" + pzPre.lecId).update({ hora: hr }); } catch (e4){} }
+      if (pzPre && pzPre.lecId && S.owner && hr !== pzPre.hora){ try { await S.db.doc("lecturas/" + pzPre.lecId).update({ hora: hr }); } catch (e4){ sinGuardar(e4, "Se anotó el pozo, pero no se corrigió la hora de la lectura."); } }
       if (copia){
         var m = S.medidores.filter(function(x){ return x.id === "m_pozo"; })[0];
         try { await S.db.collection("lecturas").add({ mid: "m_pozo", nombre: m.nombre, fecha: f, hora: hr, valor: v, unidad: m.unidad || "m³", fotoId: fotoId, nota: "Pozo " + (pzTipo === "on" ? "encendido" : "apagado") + (nota ? ": " + nota : ""), uid: S.uid, por: S.nombre, ts: new Date().toISOString() }); }
@@ -7150,7 +7153,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     var b = $("apOk"); b.disabled = true;
     try {
       var apRef = await S.db.collection("aplicaciones").add({ fecha: hoy, ts: now.toISOString(), items: items, productoId: p.id, producto: lista.map(function(it){ return it.p.nombre; }).join(" + "), unidad: p.unidad, cantidad: lista[0].cant, aguaTotalL: numI($("apAguaTot")), sectorId: cu ? cu.id : "", sector: cu ? cu.nombre : "Todo el campo", ha: numI($("apHa")), equipo: eq, bombas: usaB ? bom : null, litrosBomba: usaB ? numI($("apTanque")) : null, notas: $("apNotas").value.trim(), reingresoHasta: rein, cosechaDesde: dias != null ? addDays(hoy, dias) : null, uid: S.uid, por: S.nombre });
-      if (apPlan){ try { await S.db.doc("plan/" + apPlan.id).update({ estado: "hecha", aplicacionId: apRef && apRef.id || "", hechaPor: S.nombre, hechaTs: now.toISOString() }); } catch (e2){} apPlan = null; }
+      if (apPlan){ try { await S.db.doc("plan/" + apPlan.id).update({ estado: "hecha", aplicacionId: apRef && apRef.id || "", hechaPor: S.nombre, hechaTs: now.toISOString() }); } catch (e2){ sinGuardar(e2, "La aplicación quedó guardada, pero el plan sigue pendiente. No la registres de nuevo."); } apPlan = null; }
       avisar("aplicacion", "Aplicación " + lista.map(function(it){ return it.p.nombre; }).join(" + ") + (cu ? ", " + cu.nombre : ""));
       $("apSheet").hidden = true; apForzar = false; apDup = false; $("apOk").textContent = "Guardar aplicación"; toast("Aplicación registrada");
     } catch (err){ toast(err && err.code === "invalid_argument" ? "No tienes permiso para registrar. Avísale a Diego." : "No se pudo guardar. Revisa tu señal e intenta de nuevo."); }
@@ -8046,19 +8049,19 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
           (lmReg[it.f] = lmReg[it.f] || { ids: [], ref: rref, h: it.h }).ids.push(it.c.id);
           /* una tarea programada solo para este sector (no «Limón completo») se cierra con su riego */
           var solo = esRT && rgTarea.sectorId === it.c.id && !tareaTodo(rgTarea) ? rgTarea : S.tareas.filter(function(t){ return t.tipo === "riego" && t.estado !== "hecha" && !tareaTodo(t) && t.sectorId === it.c.id && t.fecha && t.fecha <= it.f && !usados[t.id]; }).sort(function(a, bb){ var ea = a.fecha === it.f ? 0 : 1, eb = bb.fecha === it.f ? 0 : 1; return ea !== eb ? ea - eb : (a.fecha < bb.fecha ? -1 : 1); })[0] || null;
-          if (solo){ usados[solo.id] = 1; try { await S.db.doc("tareas/" + solo.id).update({ estado: "hecha", hechaPor: S.nombre, hechaTs: ahora, riegoId: rref && rref.id || "", horasReal: it.h }); cerradas++; cerrada = solo; } catch (e6){} }
+          if (solo){ usados[solo.id] = 1; try { await S.db.doc("tareas/" + solo.id).update({ estado: "hecha", hechaPor: S.nombre, hechaTs: ahora, riegoId: rref && rref.id || "", horasReal: it.h }); cerradas++; cerrada = solo; } catch (e6){ sinGuardar(e6, "El riego quedó guardado, pero la tarea no se marcó como hecha. No lo registres de nuevo."); } }
           continue;
         }
         if (rgTarea && k === 0) tarea = rgTarea;
         else tarea = S.tareas.filter(function(t){ return t.tipo === "riego" && t.estado !== "hecha" && t.sectorId === it.c.id && t.fecha && t.fecha <= it.f && !usados[t.id] && !(rgTarea && t.id === rgTarea.id); }).sort(function(a, bb){ var ea = a.fecha === it.f ? 0 : 1, eb = bb.fecha === it.f ? 0 : 1; return ea !== eb ? ea - eb : (a.fecha < bb.fecha ? -1 : 1); })[0] || null;
-        if (tarea){ usados[tarea.id] = 1; try { await S.db.doc("tareas/" + tarea.id).update({ estado: "hecha", hechaPor: S.nombre, hechaTs: ahora, riegoId: rref && rref.id || "", horasReal: it.h }); cerradas++; cerrada = tarea; } catch (e4){} }
+        if (tarea){ usados[tarea.id] = 1; try { await S.db.doc("tareas/" + tarea.id).update({ estado: "hecha", hechaPor: S.nombre, hechaTs: ahora, riegoId: rref && rref.id || "", horasReal: it.h }); cerradas++; cerrada = tarea; } catch (e4){ sinGuardar(e4, "El riego quedó guardado, pero la tarea no se marcó como hecha. No lo registres de nuevo."); } }
       }
       var lmParcial = 0;
       for (var fd of Object.keys(lmReg).sort()){
         var cub = {}; S.riegos.forEach(function(r){ if (r.fecha === fd) cub[r.sectorId] = 1; }); lmReg[fd].ids.forEach(function(id){ cub[id] = 1; });
         if (!limSecs().every(function(q){ return cub[q.id]; })){ lmParcial++; continue; }
         var tt = rgTarea && tareaTodo(rgTarea) && rgTarea.fecha === fd ? rgTarea : S.tareas.filter(function(t){ return tareaTodo(t) && t.estado !== "hecha" && t.fecha && t.fecha <= fd && !usados[t.id]; }).sort(function(a, bb){ var ea = a.fecha === fd ? 0 : 1, eb = bb.fecha === fd ? 0 : 1; return ea !== eb ? ea - eb : (a.fecha < bb.fecha ? -1 : 1); })[0] || null;
-        if (tt){ usados[tt.id] = 1; try { await S.db.doc("tareas/" + tt.id).update({ estado: "hecha", hechaPor: S.nombre, hechaTs: ahora, riegoId: lmReg[fd].ref && lmReg[fd].ref.id || "", horasReal: lmReg[fd].h }); cerradas++; cerrada = tt; } catch (e5){} }
+        if (tt){ usados[tt.id] = 1; try { await S.db.doc("tareas/" + tt.id).update({ estado: "hecha", hechaPor: S.nombre, hechaTs: ahora, riegoId: lmReg[fd].ref && lmReg[fd].ref.id || "", horasReal: lmReg[fd].h }); cerradas++; cerrada = tt; } catch (e5){ sinGuardar(e5, "El riego quedó guardado, pero la tarea no se marcó como hecha. No lo registres de nuevo."); } }
       }
       /* El aviso dice el día en que se regó (el que se eligió), no solo la hora en que se ingresó. */
       avisar("riego", "Riego, " + dias.map(function(f){
@@ -11981,7 +11984,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   }
   async function frGuardar(rref, it){
     if (!frInfo || !rref) return;
-    if (frInfo.pausa){ try { await S.db.doc("riegos/" + rref.id).update({ fert: "no", fertPausa: true }); } catch (e0){} return; }
+    if (frInfo.pausa){ try { await S.db.doc("riegos/" + rref.id).update({ fert: "no", fertPausa: true }); } catch (e0){ sinGuardar(e0, "El riego quedó guardado, pero no se anotó la pausa del fertirriego. Avísale a Diego."); } return; }
     var rc0 = frInfo.rc, rc = frReceta(frPlantas(it.c)), falta = frFaltas(rc0).length > 0, ahora = new Date().toISOString(), up = {};
     try {
       if (frModo === "si"){

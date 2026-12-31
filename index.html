@@ -1761,7 +1761,7 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
     <p class="sub">Si algo no funciona, no entiendes un paso o tienes una idea para mejorar la app, escríbelo aquí. Diego lo recibe con la pantalla donde estabas.</p>
     <div class="field"><label for="cnTipo">¿Qué es?</label><select id="cnTipo"><option>Algo no funciona</option><option>No entiendo cómo se hace</option><option>Tengo una idea o sugerencia</option><option>Falla de un equipo</option><option>Algo que vi en el campo</option></select></div>
     <div class="field"><label for="cnTexto">Cuéntalo con tus palabras</label><textarea id="cnTexto" maxlength="600" placeholder="Ej: al guardar la aplicación me aparece un error"></textarea></div>
-    <div class="field"><button type="button" id="cnFotoB">Adjuntar foto</button><input type="file" id="cnFoto" accept="image/*" capture="environment" hidden><p class="note" id="cnFotoT">Opcional. Si tienes la ubicación activada, Diego también ve dónde estabas.</p></div>
+    <div class="field"><button type="button" id="cnFotoB">Tomar foto</button> <button type="button" id="cnFotoGB">Elegir de la galería</button><input type="file" id="cnFoto" accept="image/*" capture="environment" hidden><input type="file" id="cnFotoG" accept="image/*" hidden><p class="note" id="cnFotoT">Opcional. Si tienes la ubicación activada, Diego también ve dónde estabas.</p></div>
 </div>
 <div class="sfoot">    <button class="primary" id="cnOk">Enviar a Diego</button>
     <button id="cnCancel">Cancelar</button></div>
@@ -2724,8 +2724,9 @@ html.viv[data-theme="dark"] .vs-mi{--on1:#2FA85F; --on2:#1F8C4B}
   /* ---- consultas del equipo y guía de uso ---- */
   var cnFotoF = null;
   $("cnFotoB").onclick = function(){ $("cnFoto").click(); };
-  $("cnFoto").onchange = function(){ var f = $("cnFoto").files && $("cnFoto").files[0]; $("cnFoto").value = ""; if (f){ cnFotoF = f; $("cnFotoT").textContent = "Foto lista: " + f.name.slice(0, 24); $("cnFotoB").textContent = "Cambiar foto"; } };
-  function abrirConsulta(){ cnFotoF = null; $("cnFotoB").textContent = "Adjuntar foto"; $("cnFotoT").textContent = "Opcional. Si tienes la ubicación activada, Diego también ve dónde estabas."; $("cnTexto").value = ""; $("cnTipo").selectedIndex = 0; $("cnSheet").hidden = false; $("cnTexto").focus(); }
+  $("cnFotoGB").onclick = function(){ $("cnFotoG").click(); };
+  $("cnFoto").onchange = $("cnFotoG").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if (f){ cnFotoF = f; $("cnFotoT").textContent = "Foto lista: " + f.name.slice(0, 24); } };
+  function abrirConsulta(){ cnFotoF = null; $("cnFotoT").textContent = "Opcional. Si tienes la ubicación activada, Diego también ve dónde estabas."; $("cnTexto").value = ""; $("cnTipo").selectedIndex = 0; $("cnSheet").hidden = false; $("cnTexto").focus(); }
   $("cnCancel").onclick = function(){ $("cnSheet").hidden = true; };
   $("cnOk").onclick = async function(){
     var t = $("cnTexto").value.trim(); if (t.length < 3){ toast("Escribe qué pasó o qué idea tienes."); return; }
